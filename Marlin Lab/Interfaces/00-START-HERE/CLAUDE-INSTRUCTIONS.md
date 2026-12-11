@@ -179,7 +179,7 @@ Mandatory rules:
 - Keep color-picker values and artwork palettes in the document model, not in interface theme tokens.
 - Do not use Material color roles, Material themes, or Material 3 color APIs.
 
-## 7. Visual design direction — independent of Material
+## 6. Visual design direction — independent of Material
 
 Marlin must have its own coherent visual identity. Do not reproduce Material's visual language, even if a reference library contains Material-based examples.
 
@@ -226,7 +226,7 @@ Place each reference according to its primary interface responsibility. If it ge
 
 ## 8. Source-code preservation and organization protocol
 
-### 7.1 Before importing any code
+### 8.1 Before importing any code
 
 For every candidate repository:
 
@@ -241,7 +241,7 @@ For every candidate repository:
 
 If the license is missing, unclear, or incompatible with the intended use, do not copy the code. You may record the repository as a link-only reference and explain the restriction.
 
-### 7.2 When copying source code
+### 8.2 When copying source code
 
 - Preserve the exact file content, including comments, formatting, copyright notices, and original values.
 - Preserve the meaningful upstream relative path beneath a clearly named source folder.
@@ -252,7 +252,7 @@ If the license is missing, unclear, or incompatible with the intended use, do no
 - Do not remove imports or dependencies merely to make a snippet look standalone.
 - Do not copy proprietary source code or assets without permission.
 
-### 7.3 Organizing without modifying
+### 8.3 Organizing without modifying
 
 Organization means arranging files into clear folders, preserving their contents, and writing separate index/map documents. It does **not** mean editing source files to make their code style, visual appearance, or architecture look consistent.
 
@@ -267,7 +267,7 @@ Use separate documentation for:
 
 If a file needs correction to compile, that is a proposed derivative or port—not an edit to the preserved reference. Keep it separate, name it clearly as a derivative, and retain a link to the original.
 
-### 7.4 Required provenance record
+### 8.4 Required provenance record
 
 Each imported source collection must have a source record with:
 
