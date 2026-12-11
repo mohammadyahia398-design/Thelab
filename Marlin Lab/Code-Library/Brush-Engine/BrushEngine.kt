@@ -3,7 +3,6 @@ package com.marlin.codelibrary.brush
 import com.marlin.codelibrary.geometry.Vec2
 import kotlin.math.atan2
 import kotlin.math.max
-import kotlin.math.sqrt
 
 data class BrushSample(
     val position: Vec2,
@@ -64,6 +63,9 @@ object BrushEngine {
         options: BrushEngineOptions = BrushEngineOptions(),
     ): List<BrushStamp> {
         if (samples.isEmpty()) return emptyList()
+        require(samples.zipWithNext().all { (a, b) -> b.timestampMillis >= a.timestampMillis }) {
+            "Brush sample timestamps must be monotonic."
+        }
         val output = ArrayList<BrushStamp>()
         var smoothedPressure = samples.first().pressure
         var previous = samples.first()
