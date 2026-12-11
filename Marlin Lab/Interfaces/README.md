@@ -30,6 +30,8 @@ The initial Marlin interface design-system baseline is documented separately:
 - [Typography](01-Design-System/Typography.md)
 - [Colors](01-Design-System/Colors.md)
 
+The supplied template collection has a separate [33-entry 60–30–10 color study](09-Colors-and-Palettes/Template-Color-Studies.md). These are reference recommendations, not Marlin theme tokens.
+
 These documents contain proposed Marlin specifications unless a value is explicitly identified as an observed source value or official platform guidance. They are not production-validated until the documented validation work is completed.
 
 ## Design and measurement policy for later analysis
