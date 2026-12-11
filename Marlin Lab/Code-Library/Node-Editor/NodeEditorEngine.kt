@@ -13,6 +13,7 @@ sealed interface NodeEditFailure {
     data object InvalidIndex : NodeEditFailure
     data object DuplicateId : NodeEditFailure
     data object InsufficientNodes : NodeEditFailure
+    data object InvalidParameter : NodeEditFailure
 }
 sealed interface NodeEditOutcome {
     data class Success(val result: NodeEditResult) : NodeEditOutcome
@@ -71,6 +72,7 @@ object NodeEditorEngine {
 
     fun splitSegment(path: PenPath, startIndex: Int, t: Float, newNodeId: String): NodeEditOutcome {
         if (startIndex !in path.nodes.indices) return NodeEditOutcome.Failure(NodeEditFailure.InvalidIndex)
+        if (!t.isFinite() || t <= 0f || t >= 1f) return NodeEditOutcome.Failure(NodeEditFailure.InvalidParameter)
         if (newNodeId.isBlank() || path.nodes.any { it.id == newNodeId }) return NodeEditOutcome.Failure(NodeEditFailure.DuplicateId)
         val endIndex = if (startIndex == path.nodes.lastIndex) {
             if (!path.closed) return NodeEditOutcome.Failure(NodeEditFailure.InvalidIndex)
