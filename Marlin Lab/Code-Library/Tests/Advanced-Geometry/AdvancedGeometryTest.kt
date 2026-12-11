@@ -357,4 +357,23 @@ class AdvancedGeometryTest {
         assertTrue(kotlin.math.abs(closest.distance - reference) < 0.002f)
     }
 
+
+    @Test
+    fun booleanIntersectionOfCrossingTrianglesProducesValidContour() {
+        val upward = BooleanGeometryInput(
+            "up",
+            listOf(listOf(Vec2(0f, 0f), Vec2(6f, 0f), Vec2(3f, 6f))),
+        )
+        val downward = BooleanGeometryInput(
+            "down",
+            listOf(listOf(Vec2(0f, 4f), Vec2(6f, 4f), Vec2(3f, -2f))),
+        )
+        val result = assertIs<BooleanGeometryOutcome.Success>(
+            BooleanGeometryEngine.combine(listOf(upward, downward), BooleanOperation.INTERSECTION),
+        ).result
+        assertTrue(result.contours.isNotEmpty())
+        assertTrue(result.contours.all { contour -> contour.size >= 3 && contour.all { it.x.isFinite() && it.y.isFinite() } })
+        assertTrue(kotlin.math.abs(result.signedArea()) > 0.1)
+    }
+
 }
