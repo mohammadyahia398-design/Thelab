@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,10 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageVector
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.marlin.codelibrary.architecture.EditorAction
 import com.marlin.codelibrary.architecture.EditorTool
 import com.marlin.codelibrary.core.MarlinPalette
@@ -99,6 +95,9 @@ private fun ActionSurface(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val icon = requireNotNull(icons[iconId]) {
+        "Missing Lucide icon mapping for ${iconId.lucideName}"
+    }
     Row(
         modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
             .background(if (active) palette.accentSoft else Color.Transparent)
@@ -106,29 +105,17 @@ private fun ActionSurface(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val icon = icons[iconId]
-        if (icon != null) {
-            Image(
-                imageVector = icon,
-                contentDescription = label,
-                colorFilter = ColorFilter.tint(
-                    when {
-                        !enabled -> palette.mutedForeground.copy(alpha = .35f)
-                        active -> palette.accent
-                        else -> palette.mutedForeground
-                    }
-                ),
-                modifier = Modifier.size(21.dp)
-            )
-        } else {
-            BasicText(
-                label.take(1),
-                style = TextStyle(
-                    color = if (active) palette.accent else palette.mutedForeground,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            )
-        }
+        Image(
+            imageVector = icon,
+            contentDescription = label,
+            colorFilter = ColorFilter.tint(
+                when {
+                    !enabled -> palette.mutedForeground.copy(alpha = .35f)
+                    active -> palette.accent
+                    else -> palette.mutedForeground
+                }
+            ),
+            modifier = Modifier.size(21.dp)
+        )
     }
 }
