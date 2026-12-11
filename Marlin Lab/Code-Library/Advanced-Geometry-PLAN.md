@@ -29,4 +29,4 @@
 - Shape Recognition remains heuristic and needs a corpus of real stylus/touch strokes.
 
 ## Validation
-A standalone Kotlin/JVM validation project and GitHub Actions workflow were added at `Validation/Advanced-Geometry`. GitHub Actions successfully compiled the Kotlin/JVM validation source set and passed the 41 tests present in the last completed run. A new run is validating the added crossing-triangle intersection regression; consult the latest workflow result for the final count. Compose/Android host integration remains separate.
+A standalone Kotlin/JVM validation project and GitHub Actions workflow were added at `Validation/Advanced-Geometry`. GitHub Actions successfully compiled the Kotlin/JVM validation source set and passed all 42 tests (27 Advanced Geometry + 15 Design Systems) in run `48748529307`. Compose/Android host integration remains separate. Compose/Android host integration remains separate.
