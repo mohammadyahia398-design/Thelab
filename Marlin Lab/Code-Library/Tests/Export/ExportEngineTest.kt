@@ -1,0 +1,17 @@
+package com.marlin.codelibrary.export
+import androidx.compose.ui.graphics.Color
+import com.marlin.codelibrary.geometry.Rect2
+import com.marlin.codelibrary.rendering.*
+import kotlinx.coroutines.runBlocking
+import kotlin.test.*
+class ExportEngineTest {
+ private fun scene()=VectorScene(listOf(VectorObject("logo<&>",VectorGeometry.Rectangle(Rect2(1f,2f,21f,12f)),fill=Color.Red),VectorObject("hidden",VectorGeometry.Ellipse(Rect2(0f,0f,10f,10f)),fill=Color.Blue,isVisible=false)))
+ @Test fun svgReturnsUtf8AndDimensions(){val r=assertIs<ExportResult.Success>(ExportEngine.exportSvg(scene(),ExportBounds(200f,100f))); assertEquals("image/svg+xml",r.mimeType); assertEquals("svg",r.suggestedExtension); val s=r.bytes.toString(Charsets.UTF_8); assertTrue(s.contains("<svg")); assertTrue(s.contains("width=\"200\"")); assertTrue(s.contains("height=\"100\""))}
+ @Test fun svgEscapesIdsAndOmitsInvisibleObjects(){val s=assertIs<ExportResult.Success>(ExportEngine.exportSvg(scene(),ExportBounds(40f,30f),true)).bytes.toString(Charsets.UTF_8); assertTrue(s.contains("logo&lt;&amp;&gt;")); assertFalse(s.contains("id=\"hidden\"")); assertFalse(s.contains("#FFFFFF"))}
+ @Test fun backgroundFollowsTransparencyOption(){val opaque=assertIs<ExportResult.Success>(ExportEngine.exportSvg(VectorScene(),ExportBounds(10f,20f))).bytes.toString(Charsets.UTF_8); val transparent=assertIs<ExportResult.Success>(ExportEngine.exportSvg(VectorScene(),ExportBounds(10f,20f),true)).bytes.toString(Charsets.UTF_8); assertTrue(opaque.contains("#FFFFFF")); assertFalse(transparent.contains("#FFFFFF"))}
+ @Test fun boundsRejectInvalidDimensions(){assertFailsWith<IllegalArgumentException>{ExportBounds(0f,1f)}; assertFailsWith<IllegalArgumentException>{ExportBounds(Float.NaN,1f)}; assertFailsWith<IllegalArgumentException>{ExportBounds(1f,Float.POSITIVE_INFINITY)}}
+ @Test fun rasterAndPdfRequireAdapters()=runBlocking { assertIs<ExportResult.Failure>(ExportEngine.export(scene(),ExportBounds(10f,10f),ExportOptions(ExportFormat.PNG))); assertIs<ExportResult.Failure>(ExportEngine.export(scene(),ExportBounds(10f,10f),ExportOptions(ExportFormat.PDF))) }
+ @Test fun pngSignatureIsChecked()=runBlocking { val bad=object:RasterExportAdapter{override suspend fun renderPng(scene:VectorScene,bounds:ExportBounds,scale:ExportScale,transparent:Boolean)=byteArrayOf(1,2)}; assertIs<ExportResult.Failure>(ExportEngine.export(scene(),ExportBounds(2f,2f),ExportOptions(ExportFormat.PNG),raster=bad)); val good=object:RasterExportAdapter{override suspend fun renderPng(scene:VectorScene,bounds:ExportBounds,scale:ExportScale,transparent:Boolean)=byteArrayOf(137.toByte(),80,78,71,13,10,26,10)}; assertIs<ExportResult.Success>(ExportEngine.export(scene(),ExportBounds(2f,2f),ExportOptions(ExportFormat.PNG),raster=good)) }
+ @Test fun pdfSignatureIsChecked()=runBlocking { val bad=object:PdfExportAdapter{override suspend fun renderPdf(scene:VectorScene,bounds:ExportBounds)="no".toByteArray()}; assertIs<ExportResult.Failure>(ExportEngine.export(scene(),ExportBounds(2f,2f),ExportOptions(ExportFormat.PDF),pdf=bad)); val good=object:PdfExportAdapter{override suspend fun renderPdf(scene:VectorScene,bounds:ExportBounds)="%PDF-1.7".toByteArray()}; assertIs<ExportResult.Success>(ExportEngine.export(scene(),ExportBounds(2f,2f),ExportOptions(ExportFormat.PDF),pdf=good)) }
+ @Test fun scalePresetsAreStable(){assertEquals(listOf(1,2,3,4),ExportScale.entries.map{it.multiplier})}
+}
