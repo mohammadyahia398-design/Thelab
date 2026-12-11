@@ -258,4 +258,103 @@ class AdvancedGeometryTest {
         assertIs<BooleanGeometryFailure.InvalidInput>(failure)
     }
 
+
+    @Test
+    fun booleanDifferencePreservesInnerHoleWindingAndArea() {
+        val outcome = BooleanGeometryEngine.combine(
+            listOf(rectangle("outer", 0f, 0f, 4f, 4f), rectangle("inner", 1f, 1f, 3f, 3f)),
+            BooleanOperation.SUBTRACT,
+        )
+        val result = assertIs<BooleanGeometryOutcome.Success>(outcome).result
+        assertEquals(12.0, kotlin.math.abs(result.signedArea()), 1e-3)
+        assertEquals(2, result.contours.size)
+    }
+
+    @Test
+    fun booleanSingleOperandCanContainMultipleDisjointRegions() {
+        val multi = BooleanGeometryInput(
+            "islands",
+            listOf(
+                listOf(Vec2(0f, 0f), Vec2(1f, 0f), Vec2(1f, 1f), Vec2(0f, 1f)),
+                listOf(Vec2(3f, 0f), Vec2(4f, 0f), Vec2(4f, 1f), Vec2(3f, 1f)),
+                listOf(Vec2(6f, 0f), Vec2(7f, 0f), Vec2(7f, 1f), Vec2(6f, 1f)),
+            ),
+        )
+        val result = assertIs<BooleanGeometryOutcome.Success>(
+            BooleanGeometryEngine.combine(listOf(multi), BooleanOperation.UNION),
+        ).result
+        assertEquals(3, result.contours.size)
+        assertEquals(3.0, kotlin.math.abs(result.signedArea()), 1e-3)
+    }
+
+    @Test
+    fun booleanUnionOfEdgeTouchingRectanglesHasNoGapOrOverlap() {
+        val result = assertIs<BooleanGeometryOutcome.Success>(
+            BooleanGeometryEngine.combine(
+                listOf(rectangle("left", 0f, 0f, 1f, 1f), rectangle("right", 1f, 0f, 2f, 1f)),
+                BooleanOperation.UNION,
+            ),
+        ).result
+        assertEquals(2.0, kotlin.math.abs(result.signedArea()), 1e-3)
+    }
+
+    @Test
+    fun shapeRecognitionDetectsRotatedRectangleAndReturnsRotatedCorners() {
+        val angle = 0.55
+        val c = kotlin.math.cos(angle)
+        val s = kotlin.math.sin(angle)
+        val corners = listOf(
+            Vec2(-4f, -2f), Vec2(4f, -2f), Vec2(4f, 2f), Vec2(-4f, 2f),
+        ).map { point ->
+            Vec2((point.x * c - point.y * s).toFloat(), (point.x * s + point.y * c).toFloat())
+        }
+        val samples = buildList {
+            for (edge in corners.indices) {
+                val a = corners[edge]
+                val b = corners[(edge + 1) % corners.size]
+                for (step in 0 until 20) {
+                    val t = step / 20f
+                    add(a + (b - a) * t)
+                }
+            }
+            add(corners.first())
+        }
+        val recognized = assertNotNull(ShapeRecognitionEngine.recognize(samples))
+        assertEquals(RecognizedShapeType.RECTANGLE, recognized.type)
+        assertTrue(kotlin.math.abs(recognized.rotationRadians) > 0.1f)
+    }
+
+    @Test
+    fun shapeRecognitionDetectsRotatedEllipse() {
+        val angle = 0.72
+        val c = kotlin.math.cos(angle)
+        val s = kotlin.math.sin(angle)
+        val samples = (0..96).map { index ->
+            val t = 2.0 * PI * index / 96.0
+            val x = 30.0 * kotlin.math.cos(t)
+            val y = 12.0 * kotlin.math.sin(t)
+            Vec2((x * c - y * s + 20.0).toFloat(), (x * s + y * c - 10.0).toFloat())
+        }
+        val recognized = assertNotNull(ShapeRecognitionEngine.recognize(samples))
+        assertEquals(RecognizedShapeType.ELLIPSE, recognized.type)
+        assertTrue(kotlin.math.abs(recognized.rotationRadians) > 0.1f)
+    }
+
+    @Test
+    fun cubicClosestPointMatchesDenseReferenceOnAnSCurve() {
+        val curve = CubicBezier(
+            Vec2(0f, 0f), Vec2(0f, 12f), Vec2(12f, -12f), Vec2(12f, 0f),
+        )
+        val path = VectorPath(listOf(
+            VectorPathCommand.MoveTo(curve.p0),
+            VectorPathCommand.CubicTo(curve.p1, curve.p2, curve.p3),
+        ))
+        val query = Vec2(6f, 1.5f)
+        val closest = assertNotNull(PathEngine.closestPoint(path, query, samplesPerCurve = 48))
+        val reference = (0..100_000).minOf { index ->
+            curve.pointAt(index / 100_000f).distanceTo(query)
+        }
+        assertTrue(kotlin.math.abs(closest.distance - reference) < 0.002f)
+    }
+
 }
