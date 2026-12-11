@@ -20,6 +20,10 @@ Where useful, verify invariants across deterministic generated inputs:
 - Boolean output contours contain finite points and have at least three vertices.
 - Color conversion round-trips within channel tolerance.
 - Immutable effect-stack operations do not mutate the original stack.
+- History undo followed by redo restores the exact prior document snapshot.
+- Selection operations preserve set semantics.
+- Layer moves preserve unique IDs and valid group ancestry.
+- Document edits increment revisions exactly once and never move timestamps backwards.
 
 ### Regression fixtures
 Every discovered defect should become a named, minimal fixture with:
@@ -47,6 +51,13 @@ Cover:
 
 Important: the current implementation is a polygonal boundary-extraction foundation, not a robust exact planar-arrangement engine. Tests must not disguise unsupported topology as supported behavior. Cases involving collinear overlaps, exact tangencies, highly self-intersecting paths and numerically degenerate arrangements should be tracked as known limitations until the algorithm is upgraded. Do not weaken expected results merely to make a fragile algorithm appear correct.
 
+## History, selection, layers and document contracts
+
+- History tests cover state transitions, merge boundaries, composite order, redo invalidation, bounded history and saved-snapshot equality.
+- Selection tests cover topmost eligible hits, tolerance boundaries, marquee containment and set operations.
+- Layer tests cover valid parent groups, cycle prevention, inherited visibility/locking, sibling ordering and subtree deletion.
+- Document tests cover immutable edits, duplicate IDs, revision/timestamp invariants, invalid operations and stable object identity.
+
 ## Numeric assertions
 
 - Use tolerances appropriate to the scale and operation.
@@ -60,4 +71,4 @@ A test failure is evidence that the contract is not currently met. Do not alter 
 
 ## Execution status
 
-Files in this batch have been authored and statically reviewed only. They have not been executed against a Gradle host project. No test pass or build pass is claimed.
+Batch 1 and Batch 2 files have been authored and statically reviewed only. They have not been executed against a Gradle host project. No test pass or build pass is claimed.
