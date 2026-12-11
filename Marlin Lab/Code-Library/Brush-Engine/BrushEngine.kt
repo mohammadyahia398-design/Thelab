@@ -55,7 +55,7 @@ data class BrushEngineOptions(
 
 object BrushEngine {
     fun stamp(sample: BrushSample, preset: BrushPreset): BrushStamp =
-        createStamp(sample, sample.position, preset, 0f)
+        createStamp(sample, sample.position, preset, sample.pressure)
 
     fun renderStroke(
         samples: List<BrushSample>,
@@ -68,6 +68,7 @@ object BrushEngine {
         }
         val output = ArrayList<BrushStamp>()
         var smoothedPressure = samples.first().pressure
+        var previousSmoothedPressure = smoothedPressure
         var previous = samples.first()
         output += createStamp(previous, previous.position, preset, smoothedPressure)
         for (index in 1 until samples.size) {
@@ -80,7 +81,7 @@ object BrushEngine {
             for (step in 1..count) {
                 val t = step.toFloat() / count
                 val point = previous.position + (current.position - previous.position) * t
-                val pressure = previous.pressure + (current.pressure - previous.pressure) * t
+                val pressure = previousSmoothedPressure + (smoothedPressure - previousSmoothedPressure) * t
                 val tiltX = previous.tiltX + (current.tiltX - previous.tiltX) * t
                 val tiltY = previous.tiltY + (current.tiltY - previous.tiltY) * t
                 val timestamp = previous.timestampMillis + ((current.timestampMillis - previous.timestampMillis) * t).toLong()
@@ -89,6 +90,7 @@ object BrushEngine {
                 require(output.size <= options.maxStamps) { "Brush stroke exceeded maxStamps." }
             }
             previous = current
+            previousSmoothedPressure = smoothedPressure
         }
         return output
     }
