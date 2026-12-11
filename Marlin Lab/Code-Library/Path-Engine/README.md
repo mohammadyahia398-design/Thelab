@@ -1,5 +1,8 @@
 # Path Engine
 
-Renderer-neutral path algorithms for cubic splitting, adaptive flattening, approximate bounds and length, and closest-point queries.
+Renderer-neutral path algorithms for cubic splitting, adaptive flattening, bounds, approximate length and closest-point queries.
 
-Subdivision depth and output point count are bounded. Bounds and nearest-point queries are approximations, not exact analytic solutions.
+- Cubic nearest-point uses adaptive de Casteljau subdivision, control-bounds pruning and constrained Newton refinement across multiple candidate intervals.
+- Line segments and closing edges are projected directly.
+- Bounds and length remain flatten-based approximations; nearest-point is numerically refined, not exact symbolic arithmetic.
+- Subdivision is depth-bounded to keep pathological curves from creating unbounded work.
