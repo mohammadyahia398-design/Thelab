@@ -1,6 +1,6 @@
 # Gradient Engine
 
-Gradient authoring and sampling for linear, radial and sweep gradients.
+Renderer-neutral gradient authoring and sampling for linear, radial and sweep gradients. Geometry uses document-space `GradientPoint` values; Compose offsets and brushes are created only at the rendering boundary.
 
 - Ordered multi-stop gradients with strict endpoint validation.
 - Clamp, repeat and mirror spread modes.
