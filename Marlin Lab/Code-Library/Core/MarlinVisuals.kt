@@ -1,25 +1,28 @@
 package com.marlin.codelibrary.core
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
 @Immutable
 data class MarlinPalette(
     val background: Color = Color(0xFF111318),
     val surface: Color = Color(0xFF1A1D24),
-    val elevatedSurface: Color = Color(0xFF232833),
+    val surfaceRaised: Color = Color(0xFF232833),
     val foreground: Color = Color(0xFFF3F4F6),
-    val mutedForeground: Color = Color(0xFF9AA3B2),
+    val foregroundMuted: Color = Color(0xFF9AA3B2),
     val outline: Color = Color(0xFF343B48),
     val accent: Color = Color(0xFFE01A4F),
-    val accentSoft: Color = Color(0xFF3A1C29),
+    val accentContainer: Color = Color(0xFF3A1C29),
     val secondaryAccent: Color = Color(0xFF4C8DF1),
+    val danger: Color = Color(0xFFFF5B68),
 )
 
 object MarlinSpace {
+    val hairline = 1.dp
     val xxs = 2.dp
     val xs = 4.dp
     val sm = 8.dp
@@ -28,17 +31,18 @@ object MarlinSpace {
     val xl = 20.dp
     val xxl = 24.dp
     val section = 32.dp
+    val page = 24.dp
 }
 
 object MarlinShapes {
-    val compact: Shape = RoundedCornerShape(8.dp)
-    val control: Shape = RoundedCornerShape(12.dp)
-    val card: Shape = RoundedCornerShape(18.dp)
+    val control: Shape = RoundedCornerShape(10.dp)
+    val card: Shape = RoundedCornerShape(16.dp)
+    val featureCard: Shape = RoundedCornerShape(22.dp)
     val sheet: Shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     val pill: Shape = RoundedCornerShape(100.dp)
 }
 
-/** Stable IDs; resolve each one to a Lucide ImageVector in the host app. */
+/** Stable semantic IDs. The application must resolve every ID from Lucide. */
 enum class MarlinIcon(val lucideName: String) {
     GRID("grid-2x2"),
     PLUS("plus"),
@@ -62,3 +66,9 @@ enum class MarlinIcon(val lucideName: String) {
     ZOOM_IN("zoom-in"),
     ZOOM_OUT("zoom-out"),
 }
+
+/** Inject the real Lucide vectors from the host app; no fallback icon family. */
+typealias MarlinIconRegistry = Map<MarlinIcon, ImageVector>
+
+fun MarlinIconRegistry.requireIcon(id: MarlinIcon): ImageVector =
+    requireNotNull(this[id]) { "Lucide icon mapping missing: ${id.lucideName}" }
