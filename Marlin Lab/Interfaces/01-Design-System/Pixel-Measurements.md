@@ -517,10 +517,21 @@ These links define the intended relationships. If a linked document is not yet p
 
 ---
 
-## 18. Change log
+## 18. Related design-system documents
+
+- [Design-Tokens.md](Design-Tokens.md) — semantic token architecture.
+- [Grid-and-Spacing.md](Grid-and-Spacing.md) — responsive grids and spacing.
+- [Typography.md](Typography.md) — interface text system.
+- [Colors.md](Colors.md) — interface color roles.
+- [Icons.md](Icons.md) — Lucide rendering and usage.
+- [Shapes-and-Radii.md](Shapes-and-Radii.md) — corner geometry.
+- [Elevation-and-Shadows.md](Elevation-and-Shadows.md) — layer order and shadow behavior.
+
+## 19. Change log
 
 | Revision | Change |
 |---|---|
 | 1.0 | Initial Marlin measurement baseline; Lucide selected as the icon family; dp-only spatial specification and sp text sizing established. |
+| 1.1 | Added cross-links to the completed eight-document design-system baseline. |
 
 **Review rule:** Update this document only when a measurement decision is deliberately changed. Check dependent design-system documents and existing screens before changing shared values.
