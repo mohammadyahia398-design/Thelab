@@ -37,11 +37,18 @@ A portable Kotlin/Jetpack Compose source library for Marlin, maintained in Thela
 22. Path Engine — cubic splitting, adaptive flattening, bounds, approximate length and nearest-point queries.
 23. Pen Tool — deterministic anchor/handle creation reducer.
 24. Node Editor — immutable anchor and handle editing, smoothness modes, cubic segment splitting and node deletion.
-25. Shape Recognition — heuristic line, rectangle, ellipse and polygon recognition from sampled strokes.
+25. Shape Recognition — PCA-oriented line, rectangle, ellipse and polygon recognition from sampled strokes.
+
+## Advanced Drawing — Group 2: Professional Design Systems
+26. Gradient Engine — linear, radial and sweep gradients with spread modes and sRGB/linear-RGB/OKLab interpolation.
+27. Color Management — sRGB, linear sRGB and Display-P3 transforms with explicit gamut policy and profile metadata.
+28. Brush Engine — deterministic pressure/tilt-aware brush stamp generation with bounded spacing.
+29. Pattern Engine — grid, brick and mirrored tile placement with viewport and instance budgets.
+30. Effects Renderer — ordered effect-pass planning and backend dispatch with explicit partial/failure reporting.
 
 ## Quality assurance
 
-The separate `Tests/` suite contains four authored batches: core unit tests, subsystem tests, persistence/export/rendering/interaction tests, and regression/integration/stress tests. Execution remains pending until the host app supplies a compatible Gradle source set and dependencies.
+The separate `Tests/` suite contains four authored batches plus Advanced Geometry regression coverage. A dedicated Kotlin/JVM validation project now compiles the pure geometry engines and runs their tests without modifying the Marlin app.
 
 ## Technology contract
 - Kotlin + Jetpack Compose Foundation/UI where UI is required.
@@ -51,15 +58,15 @@ The separate `Tests/` suite contains four authored batches: core unit tests, sub
 - Third-party source snapshots are isolated under `Third-Party/`, pinned to commits and accompanied by their licenses.
 
 ## Integration warning
-This directory is a portable source library, not a standalone Gradle project. The new Advanced Geometry engines and vendored PolyBool source have not been compiled or executed in the host app. Integrate and validate them in a dedicated Marlin integration branch before production use. No build or test success is claimed.
+This directory remains a portable source library, not an Android app. `Validation/Advanced-Geometry` is a separate Kotlin/JVM test harness for the pure geometry modules; GitHub Actions runs it independently. Compose-dependent modules and production rendering still require host-app integration.
 
 ## Important capability boundaries
 - The original Shape Builder remains in place; Boolean Geometry is a new adapter and must be regression-compared before replacing it.
 - Boolean Geometry uses floating-point coordinates; near-coincident edges and extreme coordinate scales require a dedicated test corpus.
-- Path bounds are flatten-based approximations, and cubic nearest-point queries are sampled/refined approximations; line and closing segments are evaluated directly.
+- Path bounds remain flatten-based approximations. Cubic nearest-point search now uses adaptive subdivision, bounding-box pruning and constrained Newton refinement; it is numerically robust but not a formal exact-arithmetic proof.
 - Pen Tool does not yet implement stylus pressure, snapping, auto-pan or close-on-first-anchor gestures.
 - Node deletion can alter local curve geometry.
-- Shape Recognition is heuristic, currently fits axis-aligned ellipses/rectangles, and must be tuned with real touch/stylus samples; rotated-shape fitting remains future work.
+- Shape Recognition now fits rotated rectangles and ellipses using a principal-axis frame; confidence remains heuristic and needs real touch/stylus sample tuning.
 - Effects, export and typography retain the limitations documented by their individual modules.
 
 ## Research provenance
