@@ -1,33 +1,34 @@
 # Marlin Code Library
 
-A portable, source-first Kotlin/Jetpack Compose code library for Marlin. This library lives in Thelab and remains separate from the Marlin application repository.
+A portable Kotlin/Jetpack Compose source library for Marlin, maintained in Thelab and separate from the Marlin application repository.
 
-## Current delivery: batch 1 of 4 — rebuilt after source research
+## Delivered batches
 
-1. `Architecture/` — editor contracts, immutable UI state, typed intents, and reducer.
-2. `Core/` — visual tokens and Lucide icon registry contract.
-3. `Studio/` — responsive studio entry screen and project gallery surface.
-4. `Canvas/` — document-space viewport, pan/zoom, coordinate conversion.
-5. `Toolbars/` — adaptive contextual toolbar and semantic actions.
+### Batch 1
+1. Architecture — editor contracts, immutable state and reducer.
+2. Core — visual tokens and Lucide registry.
+3. Studio — adaptive project gallery.
+4. Canvas — document viewport, pan/zoom and coordinate mapping.
+5. Toolbars — contextual toolbar actions.
 
-Do not start batch 2 until the user explicitly says **"أتمم"**.
+### Batch 2
+6. Rendering — vector scene model and Compose Canvas renderer.
+7. Interactions — pointer input adapters for tap/drag.
+8. Selection — hit testing, marquee, selection modes and handles.
+9. Layers — nested immutable layer hierarchy and render ordering.
+10. Geometry — 2D math, rectangles, Bézier curves, distance functions and vector path commands.
+
+Do not start batch 3 until the user explicitly says **"أتمم"**.
 
 ## Technology contract
-
 - Kotlin + Jetpack Compose Foundation/UI.
-- No Material Design / Material 3 components, themes, tokens, or patterns.
-- Spatial dimensions use `dp`; text uses `sp`.
-- Icons are injected as Lucide `ImageVector` values from one host-owned registry.
-- No new third-party runtime dependency was added in batch 1.
+- No Material Design / Material 3 components, themes, tokens or patterns.
+- Spatial dimensions use dp; text uses sp.
+- Icons use Lucide through the shared injected registry.
+- No new third-party runtime dependency was added in these batches.
 
-## Source research and legal provenance
+## Integration warning
+These are source modules intended to be copied into the host app after dependency and package review. The Code-Library directory is not yet a standalone Gradle project. Compile and test inside a dedicated Marlin integration branch before production use.
 
-See [REFERENCES-AND-LICENSES.md](REFERENCES-AND-LICENSES.md) for projects reviewed, licensing decisions, source-derived design choices, and excluded code. DrawBox (Apache-2.0) informed the MVI/viewport contracts; EZCanvas (MIT) informed gesture and adaptive toolbar review. Their full libraries were not added as dependencies. CanvaX was not copied because no clear license was found. Material UI code from any project is excluded.
-
-## Copy into Marlin
-
-Copy the Kotlin files into the matching package directories under the app source set, preserving package names or updating them consistently as one operation. Confirm the host app's Compose dependencies and Lucide registry mappings before integration. Do not copy this library into the Marlin repository automatically.
-
-## Validation status
-
-The source files were updated and checked in GitHub. They have **not** been compiled in the Marlin Android project and have not been device-tested. A successful GitHub commit is not a successful Android build. Validate on a dedicated integration branch before treating these files as drop-in production code.
+## Research provenance
+See [REFERENCES-AND-LICENSES.md](REFERENCES-AND-LICENSES.md) for pinned upstream commits, exact reviewed source areas, licensing decisions and adaptation notes.

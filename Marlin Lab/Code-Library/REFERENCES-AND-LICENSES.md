@@ -1,67 +1,66 @@
 # Research Sources, Reuse Decisions & Licenses
 
-Last reviewed: 2026-12-11. Commit IDs below pin the reviewed repository snapshots; re-check upstream before future reuse.
+Last reviewed: 2026-12-11. Commit IDs pin the source snapshots inspected during these batches.
 
-## Sources informing batch 1
-
+## Batch 1 sources
 ### DrawBox — Apache-2.0
-- Repository: https://github.com/akshay2211/DrawBox
-- Reviewed commit: `6fcc7c77f7742fbf74fde5c6e0e6fcb5f45b36ce`
-- Examined: immutable MVI state/intents, pure reducer boundaries, viewport coordinate conversion, focal-point zoom, geometry helpers, and tests.
-- Applied: the editor state/intent/reducer contract and viewport document/screen mapping with focal-point zoom.
-- Reuse status: concepts and algorithms independently adapted into Marlin's package/API. No complete DrawBox module is included as a runtime dependency.
-- License: Apache License 2.0. Any direct source reuse must preserve required notices and include the license text.
+- https://github.com/akshay2211/DrawBox
+- Commit: `6fcc7c77f7742fbf74fde5c6e0e6fcb5f45b36ce`
+- Reviewed: MVI state/intents/reducer and viewport math.
+- Applied as independently adapted contracts and focal-point zoom ideas; no vendored dependency.
 
 ### EZCanvas — MIT
-- Repository: https://github.com/RotemBar18/EZCanvas
-- Reviewed commit: `a19f010c42a1e1fc5ab90bc567aebcc27ca68cc9`
-- Examined: Compose canvas interactions, separation of live gesture state from committed state, tool configurability, and toolbar adaptation to constrained width/height.
-- Applied: gesture and responsive-control design review only.
-- Excluded: its built-in toolbar imports Material Icons and Material 3 components. Those UI parts are not copied or used.
-- License: MIT. Direct source reuse must retain its copyright and license notice.
+- https://github.com/RotemBar18/EZCanvas
+- Commit: `a19f010c42a1e1fc5ab90bc567aebcc27ca68cc9`
+- Reviewed: Compose gestures and adaptive toolbar ideas.
+- Material-based UI code was explicitly excluded.
 
-## Additional projects examined for later batches
-
-### CanvaX — no clear license found
-- Repository: https://github.com/CoddeM/CanvaX
-- Reviewed commit: `6ed43226dbf4a29ef831edc622a87bffd579e763`
-- Examined: document/element renderers, reuse of renderers for editor and thumbnails, persistence, and Clean Architecture boundaries.
-- Reuse status: architecture study only. No source code is copied because no clear repository license was found. Do not copy/adapt source without permission or a valid license.
-
-### CiDrawing — Apache-2.0
-- Repository: https://github.com/ruochao/cidrawing
-- Reviewed commit: `5dddc247d51e7ee49d499c1ba8747f72f79974d7`
-- Examined: vector element model, selection, transforms, layers, grouping, arrangement, path operations, and undo/redo.
-- Planned use: evaluate algorithms/contracts for Selection, Layers, Geometry, and Shape Builder. Its legacy Android View UI is not a fit for Marlin's Compose interface.
-- Batch 1 reuse: none.
+## Batch 2 sources
+### photoEditor — Apache-2.0
+- https://github.com/Muzamilabdallah/photoEditor
+- Commit: `9d14540d06d7583feaeaf65043ae315c56769850`
+- Exact areas inspected: `domain/EditElement.kt`, `domain/RenderOrder.kt`, `geometry/ImageGeometry.kt`, `history/HistoryManager.kt`, `canvas/EditorCanvas.kt`, `canvas/DraggableElement.kt`, and geometry/history tests.
+- Applied: separation of persistent document coordinates from screen coordinates, stable z-order, explicit hit/gesture boundaries, and geometry tests as design patterns. The current batch contains independently authored APIs; no full file was copied.
 
 ### Pathway — Apache-2.0
-- Repository: https://github.com/romainguy/pathway
-- Reviewed commit: `e855ff3e93b99fb7662095e72cda14e863bb538b`
-- Examined: Android Path utilities, contour division, path iteration, SVG conversion, and bitmap-to-path extraction.
-- Planned use: evaluate for Geometry, Shape Builder, and vectorization.
-- Batch 1 reuse: none.
+- https://github.com/romainguy/pathway
+- Commit: `e855ff3e93b99fb7662095e72cda14e863bb538b`
+- Exact areas inspected: `Geometry.kt`, `Paths.kt`, `Contours.kt`, `Svg.kt`, and associated tests.
+- Applied: renderer-neutral path command modeling and curve/contour concerns. No native library or JNI code was copied.
 
-### KSVG — Apache-2.0
-- Repository: https://github.com/oraveczandrew/ksvg
-- Reviewed commit: `aad66572e7937e611f281e32265e73fa106b5516`
-- Examined: SVG parsing/rendering, clipping, masks, gradients, filters, and Compose rendering integration.
-- Planned use: evaluate for SVG import/rendering and Effects. Its published artifacts document a Kotlin 2.4+ consumer requirement; verify compatibility with Marlin's exact toolchain before adding it.
-- Batch 1 reuse: none.
+### Compose-Drawing-App — MIT
+- https://github.com/SmartToolFactory/Compose-Drawing-App
+- Commit: `e4dbf072f2f20afec9d0a5af063e9e0e6d82edef`
+- Exact areas inspected: stroke/path models, pointer gesture modifiers, save/load and tests.
+- Applied: transient pointer samples vs committed stroke data and input separation. Material-themed UI was not reused.
 
-### FreePaint — GPL-3.0
-- Repository: https://github.com/pastthepixels/FreePaint
-- Reviewed commit: `f0c8dc3d0962a282c2304c8acbef1b2cfccb6f20`
-- Examined: Android vector editing, path erasing, pan/zoom, and selection.
-- Reuse status: excluded from source incorporation unless Marlin's licensing strategy explicitly accepts GPL-3.0 obligations. Behavioral study only.
+### CiDrawing — Apache-2.0
+- https://github.com/ruochao/cidrawing
+- Commit: `5dddc247d51e7ee49d499c1ba8747f72f79974d7`
+- Reviewed: vector object operations, selection, layer arrangement and path operations.
+- Applied as conceptual reference only in this batch; its current source tree is Java-oriented, so no Kotlin source was copied.
+
+## Reviewed but excluded
+### CanvaX
+- https://github.com/CoddeM/CanvaX
+- Commit: `6ed43226dbf4a29ef831edc622a87bffd579e763`
+- GitHub repository metadata did not expose a license and the inspected tree had no root LICENSE/COPYING file. Although a web search snippet reported MIT, that conflict is unresolved. Do not copy or adapt its source without explicit permission or a verified license.
+
+### KSVG / Vekt
+- https://github.com/oraveczandrew/ksvg
+- https://github.com/xuwakao/Vekt
+- Considered for SVG parsing/rendering; not incorporated. Confirm repository license, platform compatibility, and Kotlin toolchain before any future use.
+
+### FreePaint
+- https://github.com/pastthepixels/FreePaint
+- GPL-3.0; excluded from source incorporation unless Marlin's distribution strategy explicitly accepts GPL obligations.
 
 ## Reuse rules
-
-1. Inspect the exact source file, repository license, and file-level notices before copying.
+1. Inspect the exact source file, repository license and file-level notices before copying.
 2. Keep unmodified upstream snapshots separate from adapted Marlin code.
 3. Add attribution headers to directly copied/adapted files where required.
-4. Preserve copyright, patent, trademark, and NOTICE requirements.
-5. Record repository URL, pinned commit, source path, original license, local destination, and modifications in a source map.
-6. Verify Android support, Kotlin/Compose compatibility, maintenance, binary size, API level, and license before adding a runtime dependency.
-7. Never bring Material UI code into Marlin. Study algorithms separately from a project's UI layer.
-8. No external third-party runtime dependency was added to the first five source modules in this rebuild.
+4. Preserve copyright, patent, trademark and NOTICE requirements.
+5. Record repository URL, pinned commit, source path, license, local destination and modifications.
+6. Verify Android/Kotlin/Compose compatibility, maintenance, binary size, API level and license before adding dependencies.
+7. Never bring Material Design UI code into Marlin.
+8. Distinguish conceptually inspired code from direct source reuse; this batch's Kotlin implementations are independently authored adaptations, not literal file copies.
