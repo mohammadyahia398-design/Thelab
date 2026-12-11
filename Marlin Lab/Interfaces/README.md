@@ -25,10 +25,14 @@ These files belong to VectorCraft's Rust + egui application. They are preserved 
 ## Current design-system documents
 
 The initial Marlin interface design-system baseline is documented separately:
+- [Design tokens](01-Design-System/Design-Tokens.md)
 - [Pixel measurements](01-Design-System/Pixel-Measurements.md)
 - [Grid and spacing](01-Design-System/Grid-and-Spacing.md)
 - [Typography](01-Design-System/Typography.md)
 - [Colors](01-Design-System/Colors.md)
+- [Icons — Lucide](01-Design-System/Icons.md)
+- [Shapes and radii](01-Design-System/Shapes-and-Radii.md)
+- [Elevation and shadows](01-Design-System/Elevation-and-Shadows.md)
 
 The supplied template collection has a separate [33-entry 60–30–10 color study](09-Colors-and-Palettes/Template-Color-Studies.md). These are reference recommendations, not Marlin theme tokens.
 
