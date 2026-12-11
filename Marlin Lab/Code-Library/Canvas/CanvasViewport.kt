@@ -3,60 +3,106 @@ package com.marlin.codelibrary.canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.geometry.Offset
 import com.marlin.codelibrary.architecture.ViewportSnapshot
-import kotlin.math.max
-import kotlin.math.min
+
+@Stable
+class CanvasViewportState(
+    initial: ViewportSnapshot = ViewportSnapshot(),
+    private val minimumScale: Float = 0.08f,
+    private val maximumScale: Float = 32f,
+) {
+    var snapshot by mutableStateOf(initial)
+        private set
+
+    init {
+        require(minimumScale.isFinite() && minimumScale > 0f)
+        require(maximumScale.isFinite() && maximumScale >= minimumScale)
+        require(initial.scale in minimumScale..maximumScale)
+    }
+
+    fun documentToScreen(point: Offset): Offset =
+        point * snapshot.scale + snapshot.offset
+
+    fun screenToDocument(point: Offset): Offset =
+        (point - snapshot.offset) / snapshot.scale
+
+    fun panBy(screenDelta: Offset) {
+        snapshot = snapshot.copy(offset = snapshot.offset + screenDelta)
+    }
+
+    /** Zoom around a screen-space focal point without moving the document point beneath it. */
+    fun zoomBy(factor: Float, focalPoint: Offset) {
+        if (!factor.isFinite() || factor <= 0f) return
+        val oldScale = snapshot.scale
+        val newScale = (oldScale * factor).coerceIn(minimumScale, maximumScale)
+        if (newScale == oldScale) return
+        val actualFactor = newScale / oldScale
+        val nextOffset = focalPoint - (focalPoint - snapshot.offset) * actualFactor
+        snapshot = ViewportSnapshot(offset = nextOffset, scale = newScale)
+    }
+
+    fun reset() {
+        snapshot = ViewportSnapshot()
+    }
+}
 
 @Composable
+fun rememberCanvasViewportState(
+    initial: ViewportSnapshot = ViewportSnapshot(),
+    minimumScale: Float = 0.08f,
+    maximumScale: Float = 32f,
+): CanvasViewportState = remember(minimumScale, maximumScale) {
+    CanvasViewportState(initial, minimumScale, maximumScale)
+}
+
+/**
+ * Displays document-space content inside a clipped, pannable and zoomable viewport.
+ * The host owns document rendering, selection hit-testing, persistence and history.
+ */
+@Composable
 fun CanvasViewport(
+    state: CanvasViewportState,
     modifier: Modifier = Modifier,
-    initialViewport: ViewportSnapshot = ViewportSnapshot(),
-    minScale: Float = 0.15f,
-    maxScale: Float = 8f,
     background: Color = Color(0xFF0D0F13),
     onViewportChanged: (ViewportSnapshot) -> Unit = {},
-    content: @Composable () -> Unit,
+    content: @Composable BoxScope.() -> Unit,
 ) {
-    require(minScale > 0f && maxScale >= minScale)
-    var viewport by remember { mutableStateOf(initialViewport) }
-
     Box(
-        modifier = modifier.fillMaxSize().clipToBounds().background(background)
-            .pointerInput(minScale, maxScale) {
+        modifier = modifier.fillMaxSize()
+            .clipToBounds()
+            .background(background)
+            .pointerInput(state) {
                 detectTransformGestures { centroid, pan, zoom, _ ->
-                    val oldScale = viewport.scale
-                    val newScale = (oldScale * zoom).coerceIn(minScale, maxScale)
-                    val scaleFactor = newScale / oldScale
-                    val nextX = centroid.x - (centroid.x - viewport.offsetX) * scaleFactor + pan.x
-                    val nextY = centroid.y - (centroid.y - viewport.offsetY) * scaleFactor + pan.y
-                    viewport = ViewportSnapshot(newScale, nextX, nextY)
-                    onViewportChanged(viewport)
+                    state.zoomBy(zoom, centroid)
+                    state.panBy(pan)
+                    onViewportChanged(state.snapshot)
                 }
             }
     ) {
         Box(
             modifier = Modifier.fillMaxSize().graphicsLayer {
-                translationX = viewport.offsetX
-                translationY = viewport.offsetY
-                scaleX = viewport.scale
-                scaleY = viewport.scale
-                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
-            }
-        ) {
-            content()
-        }
+                translationX = state.snapshot.offset.x
+                translationY = state.snapshot.offset.y
+                scaleX = state.snapshot.scale
+                scaleY = state.snapshot.scale
+                transformOrigin = TransformOrigin(0f, 0f)
+            },
+            content = content,
+        )
     }
 }
