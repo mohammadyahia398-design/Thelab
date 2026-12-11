@@ -163,4 +163,54 @@ class AdvancedGeometryTest {
         val recognized = assertNotNull(ShapeRecognitionEngine.recognize(samples))
         assertEquals(RecognizedShapeType.RECTANGLE, recognized.type)
     }
+
+    @Test
+    fun closestPointOnClosedPathIncludesClosingEdge() {
+        val path = VectorPath(listOf(
+            VectorPathCommand.MoveTo(Vec2(0f, 0f)),
+            VectorPathCommand.LineTo(Vec2(10f, 0f)),
+            VectorPathCommand.LineTo(Vec2(10f, 10f)),
+            VectorPathCommand.Close,
+        ))
+        val closest = assertNotNull(PathEngine.closestPoint(path, Vec2(0f, 5f)))
+        assertEquals(3, closest.commandIndex)
+        assertTrue(closest.point.distanceTo(Vec2(2.5f, 2.5f)) < 1e-4f)
+    }
+
+    @Test
+    fun penToolRejectsBlankNodeIdsWithoutThrowing() {
+        val transition = PenToolEngine.reduce(PenToolState(), PenInput.Press(Vec2.Zero, " "))
+        assertTrue(transition.effects.single() is com.marlin.codelibrary.pentool.PenToolEffect.Rejected)
+        assertEquals(null, transition.state.path)
+    }
+
+    @Test
+    fun penToolDoesNotContinueHandleDragAfterPointerRelease() {
+        var state = PenToolEngine.reduce(PenToolState(), PenInput.Press(Vec2(0f, 0f), "a")).state
+        state = PenToolEngine.reduce(state, PenInput.Release).state
+        state = PenToolEngine.reduce(state, PenInput.Drag(Vec2(5f, 0f))).state
+        assertEquals(null, state.path!!.nodes.single().outgoingHandle)
+        assertEquals(null, state.activeNodeId)
+    }
+
+    @Test
+    fun smoothHandlePreservesOppositeLengthWhileSymmetricMatchesLengths() {
+        val smooth = PenPath(listOf(
+            PenNode("a", Vec2(0f, 0f), incomingHandle = Vec2(-2f, 0f), outgoingHandle = Vec2(5f, 0f), kind = PenNodeKind.SMOOTH),
+            PenNode("b", Vec2(10f, 0f)),
+        ))
+        val smoothResult = assertIs<NodeEditOutcome.Success>(
+            NodeEditorEngine.moveHandle(smooth, "a", com.marlin.codelibrary.nodeeditor.NodeHandle.OUTGOING, Vec2(0f, 7f)),
+        ).result.path.nodes.first()
+        assertTrue(kotlin.math.abs(smoothResult.incomingHandle!!.distanceTo(Vec2.Zero) - 2f) < 1e-4f)
+
+        val symmetric = smooth.copy(nodes = smooth.nodes.mapIndexed { index, node ->
+            if (index == 0) node.copy(kind = PenNodeKind.SYMMETRIC) else node
+        })
+        val symmetricResult = assertIs<NodeEditOutcome.Success>(
+            NodeEditorEngine.moveHandle(symmetric, "a", com.marlin.codelibrary.nodeeditor.NodeHandle.OUTGOING, Vec2(0f, 7f)),
+        ).result.path.nodes.first()
+        assertTrue(kotlin.math.abs(symmetricResult.incomingHandle!!.distanceTo(Vec2.Zero) - 7f) < 1e-4f)
+    }
+
 }

@@ -98,6 +98,7 @@ object PathEngine {
     ): ClosestPathPoint? {
         require(samplesPerCurve >= 4 && iterations >= 0)
         var current: Vec2? = null
+        var subpathStart: Vec2? = null
         var best: ClosestPathPoint? = null
         fun consider(point: Vec2, commandIndex: Int, t: Float) {
             val distance = point.distanceTo(query)
@@ -105,7 +106,7 @@ object PathEngine {
         }
         path.commands.forEachIndexed { index, command ->
             when (command) {
-                is VectorPathCommand.MoveTo -> current = command.point
+                is VectorPathCommand.MoveTo -> { current = command.point; subpathStart = command.point }
                 is VectorPathCommand.LineTo -> {
                     val from = current ?: return@forEachIndexed
                     val delta = command.point - from
@@ -130,7 +131,17 @@ object PathEngine {
                     closestOnCubic(CubicBezier(from, command.control1, command.control2, command.end), query, index, samplesPerCurve, iterations, ::consider)
                     current = command.end
                 }
-                VectorPathCommand.Close -> Unit
+                VectorPathCommand.Close -> {
+                    val from = current
+                    val to = subpathStart
+                    if (from != null && to != null) {
+                        val delta = to - from
+                        val squared = delta.dot(delta)
+                        val t = if (squared <= 1e-12f) 0f else ((query - from).dot(delta) / squared).coerceIn(0f, 1f)
+                        consider(from + delta * t, index, t)
+                        current = to
+                    }
+                }
             }
         }
         return best

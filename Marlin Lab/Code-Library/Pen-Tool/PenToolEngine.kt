@@ -45,6 +45,7 @@ object PenToolEngine {
         }
         return when (input) {
             is PenInput.Press -> {
+                if (input.nodeId.isBlank()) return rejected(state, "Node ID must not be blank.")
                 val old = if (state.isFinished) null else state.path
                 if (old == null) {
                     val path = PenPath(listOf(PenNode(input.nodeId, input.point)))
@@ -71,7 +72,7 @@ object PenToolEngine {
                 PenToolTransition(next, listOf(PenToolEffect.PreviewChanged(next)))
             }
             PenInput.Release -> {
-                val next = state.copy(isDraggingHandle = false)
+                val next = state.copy(activeNodeId = null, isDraggingHandle = false)
                 PenToolTransition(next, listOf(PenToolEffect.PreviewChanged(next)))
             }
             PenInput.Finish -> {

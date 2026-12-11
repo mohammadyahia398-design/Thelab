@@ -44,16 +44,26 @@ object NodeEditorEngine {
         val i = path.nodes.indexOfFirst { it.id == nodeId }
         if (i < 0) return NodeEditOutcome.Failure(NodeEditFailure.NodeNotFound)
         val node = path.nodes[i]
-        val opposite = node.anchor - (position - node.anchor)
+        val movedVector = position - node.anchor
+        val movedLength = movedVector.length()
+        val movedDirection = movedVector.normalized()
+        fun oppositeHandle(): Vec2? {
+            if (!preserveOpposite || node.kind == PenNodeKind.CORNER || movedLength <= 1e-7f) return null
+            val existing = when (handle) {
+                NodeHandle.INCOMING -> node.outgoingHandle
+                NodeHandle.OUTGOING -> node.incomingHandle
+            }
+            val oppositeLength = when (node.kind) {
+                PenNodeKind.SYMMETRIC -> movedLength
+                PenNodeKind.SMOOTH -> existing?.distanceTo(node.anchor) ?: movedLength
+                PenNodeKind.CORNER -> return null
+            }
+            return node.anchor - movedDirection * oppositeLength
+        }
+        val opposite = oppositeHandle()
         val changed = when (handle) {
-            NodeHandle.INCOMING -> node.copy(
-                incomingHandle = position,
-                outgoingHandle = if (preserveOpposite && node.kind != PenNodeKind.CORNER) opposite else node.outgoingHandle,
-            )
-            NodeHandle.OUTGOING -> node.copy(
-                outgoingHandle = position,
-                incomingHandle = if (preserveOpposite && node.kind != PenNodeKind.CORNER) opposite else node.incomingHandle,
-            )
+            NodeHandle.INCOMING -> node.copy(incomingHandle = position, outgoingHandle = opposite ?: node.outgoingHandle)
+            NodeHandle.OUTGOING -> node.copy(outgoingHandle = position, incomingHandle = opposite ?: node.incomingHandle)
         }
         return replace(path, i, changed)
     }
@@ -111,12 +121,18 @@ object NodeEditorEngine {
     }
 
     private fun align(node: PenNode, symmetric: Boolean): PenNode {
-        val incoming = node.incomingHandle ?: return node
-        val outgoing = node.outgoingHandle ?: return node
-        val direction = (outgoing - node.anchor).normalized()
-        if (direction == Vec2.Zero) return node
-        val outgoingLength = outgoing.distanceTo(node.anchor)
-        val incomingLength = if (symmetric) outgoingLength else incoming.distanceTo(node.anchor)
+        val incomingVector = node.incomingHandle?.let { node.anchor - it }
+        val outgoingVector = node.outgoingHandle?.let { it - node.anchor }
+        val direction = when {
+            outgoingVector != null && outgoingVector.length() > 1e-7f -> outgoingVector.normalized()
+            incomingVector != null && incomingVector.length() > 1e-7f -> incomingVector.normalized()
+            else -> return node
+        }
+        val outgoingLength = outgoingVector?.length()?.takeIf { it > 1e-7f }
+            ?: incomingVector?.length()
+            ?: return node
+        val incomingLength = if (symmetric) outgoingLength
+            else incomingVector?.length()?.takeIf { it > 1e-7f } ?: outgoingLength
         return node.copy(
             incomingHandle = node.anchor - direction * incomingLength,
             outgoingHandle = node.anchor + direction * outgoingLength,

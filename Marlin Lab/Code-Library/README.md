@@ -56,10 +56,10 @@ This directory is a portable source library, not a standalone Gradle project. Th
 ## Important capability boundaries
 - The original Shape Builder remains in place; Boolean Geometry is a new adapter and must be regression-compared before replacing it.
 - Boolean Geometry uses floating-point coordinates; near-coincident edges and extreme coordinate scales require a dedicated test corpus.
-- Path bounds are flatten-based approximations, and nearest-point queries are sampled/refined approximations.
+- Path bounds are flatten-based approximations, and cubic nearest-point queries are sampled/refined approximations; line and closing segments are evaluated directly.
 - Pen Tool does not yet implement stylus pressure, snapping, auto-pan or close-on-first-anchor gestures.
 - Node deletion can alter local curve geometry.
-- Shape Recognition is heuristic and must be tuned with real touch/stylus samples.
+- Shape Recognition is heuristic, currently fits axis-aligned ellipses/rectangles, and must be tuned with real touch/stylus samples; rotated-shape fitting remains future work.
 - Effects, export and typography retain the limitations documented by their individual modules.
 
 ## Research provenance
