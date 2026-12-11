@@ -12,6 +12,11 @@
 - Selection computes candidates and selection state; it does not directly edit geometry.
 - Layers owns hierarchy, visibility, locking and render order.
 - Shape-Builder computes new contours from immutable operands; it never mutates or deletes source artwork.
+- Boolean-Geometry owns polygon boolean calculations through an isolated adapter and vendored MIT implementation; it must not mutate source artwork.
+- Path-Engine owns renderer-neutral path subdivision, flattening and geometric queries.
+- Pen-Tool owns a deterministic drawing-session reducer and anchor model; pointer routing and document commands stay in the host.
+- Node-Editor owns immutable path-node operations; selection, snapping and history remain host concerns.
+- Shape-Recognition proposes geometry corrections; it must not replace artwork without a reversible command.
 - Typography owns editable text metadata and fit contracts; the host supplies actual paragraph measurement.
 - Colors owns document color math and gradient data; UI theme colors remain separate.
 - Effects owns non-destructive effect descriptors; renderer capability must be checked before claiming preview/export support.
@@ -25,9 +30,9 @@
 ## Dependency direction
 
 Architecture -> Document-Engine -> Undo-Redo
-Geometry -> Shape-Builder
-Geometry -> Rendering
-Geometry -> Selection
+Geometry -> Shape-Builder / Boolean-Geometry / Path-Engine / Shape-Recognition
+Geometry -> Rendering / Selection
+Pen-Tool -> Node-Editor (shared immutable node model)
 Document-Engine -> Persistence (through host codec integration)
 Rendering -> Export (shared scene model)
 Colors -> Effects -> Rendering
@@ -55,6 +60,8 @@ Arrows describe allowed source usage, not separate Gradle modules. Keep the firs
 14. Persist versioned DTOs, not Compose runtime objects or UI state.
 15. Export preview and output must share rendering semantics; document any unsupported features.
 16. Never treat a successful byte write as proof that an exported file is valid; verify format signatures and integration tests.
+17. Preserve original source artwork until a geometry operation has returned a validated result and the host has committed one undoable command.
+18. Treat floating-point boolean output and recognition confidence as approximate; never claim exact geometry without corpus-backed validation.
 
 ## Integration checklist
 
@@ -62,8 +69,11 @@ Arrows describe allowed source usage, not separate Gradle modules. Keep the firs
 - [ ] Add Compose Foundation/UI dependencies only when absent.
 - [ ] Map every required MarlinIcon identifier to a Lucide ImageVector.
 - [ ] Connect editor state to the app's document model.
-- [ ] Connect Shape Builder success results to a single atomic document command.
-- [ ] Validate Shape Builder output before replacing selected source objects.
+- [ ] Compare Boolean Geometry against existing Shape Builder regression cases before switching.
+- [ ] Validate boolean output and commit it as one atomic document command.
+- [ ] Connect Pen Tool transitions to document previews and history.
+- [ ] Connect Node Editor operations to selection, snapping and undo/redo.
+- [ ] Require user confirmation or a reversible command for shape-recognition replacement.
 - [ ] Connect typed actions to the command/history layer.
 - [ ] Use real Compose text measurement for text fit and layout.
 - [ ] Confirm effect preview/export capability parity.

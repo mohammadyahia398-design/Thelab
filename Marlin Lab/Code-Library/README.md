@@ -19,7 +19,7 @@ A portable Kotlin/Jetpack Compose source library for Marlin, maintained in Thela
 10. Geometry — 2D math, rectangles, Bézier curves, distance functions and vector path commands.
 
 ### Batch 3
-11. Shape Builder — polygon boolean operations, curve flattening and contour reconstruction.
+11. Shape Builder — initial polygon boolean operations and curve flattening.
 12. Typography — editable text style contracts, text frames and fit helpers.
 13. Colors — hex/HSL conversion, WCAG contrast and gradient sampling.
 14. Effects — non-destructive effect stack and explicit renderer capability reporting.
@@ -32,30 +32,35 @@ A portable Kotlin/Jetpack Compose source library for Marlin, maintained in Thela
 19. Components — Foundation/UI editor controls with injected Lucide vectors and no Material UI.
 20. Utilities — document IDs, safe file stems, fit calculations, pixel limits and explicit unit conversions.
 
+## Advanced Geometry — Group 1
+21. Boolean Geometry — adapter backed by a vendored MIT sweep-line polygon boolean implementation.
+22. Path Engine — cubic splitting, adaptive flattening, bounds, approximate length and nearest-point queries.
+23. Pen Tool — deterministic anchor/handle creation reducer.
+24. Node Editor — immutable anchor and handle editing, smoothness modes, cubic segment splitting and node deletion.
+25. Shape Recognition — heuristic line, rectangle, ellipse and polygon recognition from sampled strokes.
+
 ## Quality assurance
 
-The separate `Tests/` suite is being delivered in four batches:
-- Batch 1: Geometry, Shape Builder, Colors and Effects.
-- Batch 2: Undo/Redo, Selection, Layers and Document Engine.
-- Batch 3: Persistence, Export, Rendering and Interactions.
-- Batch 4: Regression, Integration, Stress/Fuzz and Test Infrastructure.
+The separate `Tests/` suite contains four authored batches: core unit tests, subsystem tests, persistence/export/rendering/interaction tests, and regression/integration/stress tests. Execution remains pending until the host app supplies a compatible Gradle source set and dependencies.
 
 ## Technology contract
-- Kotlin + Jetpack Compose Foundation/UI.
+- Kotlin + Jetpack Compose Foundation/UI where UI is required.
 - No Material Design / Material 3 components, themes, tokens or patterns.
 - Spatial UI dimensions use dp; text uses sp. Artwork geometry uses document units.
 - Icons use Lucide through the shared injected registry.
-- No new third-party runtime dependency was added in the four implementation batches.
+- Third-party source snapshots are isolated under `Third-Party/`, pinned to commits and accompanied by their licenses.
 
 ## Integration warning
-These are source modules intended to be copied into the host app after dependency and package review. The Code-Library directory is not yet a standalone Gradle project. Compile and test inside a dedicated Marlin integration branch before production use. No build or test success is claimed.
+This directory is a portable source library, not a standalone Gradle project. The new Advanced Geometry engines and vendored PolyBool source have not been compiled or executed in the host app. Integrate and validate them in a dedicated Marlin integration branch before production use. No build or test success is claimed.
 
 ## Important capability boundaries
-- Shape Builder currently handles polygonal boolean regions after curve flattening. Collinear overlaps, exact tangencies and difficult self-intersections still need robust planar arrangement improvements.
-- Effects are modeled non-destructively; the current renderer does not yet render every effect type.
-- Document persistence requires a host codec and atomic storage implementation; the library does not silently choose a file format.
-- SVG export is an initial vector export path; gradients, masks, clipping, text and full effect/layer parity are not implemented. PNG/PDF require host adapters.
-- Typography fit helpers require real host text measurement for accuracy.
+- The original Shape Builder remains in place; Boolean Geometry is a new adapter and must be regression-compared before replacing it.
+- Boolean Geometry uses floating-point coordinates; near-coincident edges and extreme coordinate scales require a dedicated test corpus.
+- Path bounds are flatten-based approximations, and nearest-point queries are sampled/refined approximations.
+- Pen Tool does not yet implement stylus pressure, snapping, auto-pan or close-on-first-anchor gestures.
+- Node deletion can alter local curve geometry.
+- Shape Recognition is heuristic and must be tuned with real touch/stylus samples.
+- Effects, export and typography retain the limitations documented by their individual modules.
 
 ## Research provenance
-See REFERENCES-AND-LICENSES.md for pinned upstream commits, reviewed source areas, licensing decisions and adaptation notes.
+See `REFERENCES-AND-LICENSES.md` for pinned upstream commits, reviewed source paths, licensing decisions and adaptation notes.
