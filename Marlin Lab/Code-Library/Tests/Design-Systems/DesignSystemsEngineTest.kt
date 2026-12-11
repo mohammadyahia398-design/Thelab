@@ -10,6 +10,20 @@ import com.marlin.codelibrary.colormanagement.GamutPolicy
 import com.marlin.codelibrary.colormanagement.ManagedColor
 import com.marlin.codelibrary.geometry.Rect2
 import com.marlin.codelibrary.geometry.Vec2
+import com.marlin.codelibrary.gradient.GradientEngine
+import com.marlin.codelibrary.gradient.GradientGeometry
+import com.marlin.codelibrary.gradient.GradientInterpolation
+import com.marlin.codelibrary.gradient.GradientSpec
+import com.marlin.codelibrary.gradient.GradientSpread
+import com.marlin.codelibrary.gradient.GradientStop
+import com.marlin.codelibrary.effects.EffectStack
+import com.marlin.codelibrary.effects.MarlinEffect
+import com.marlin.codelibrary.effectsrenderer.EffectPassBackend
+import com.marlin.codelibrary.effectsrenderer.EffectRenderResult
+import com.marlin.codelibrary.effectsrenderer.EffectPassKind
+import com.marlin.codelibrary.effectsrenderer.EffectsRenderer
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import com.marlin.codelibrary.pattern.PatternAxis
 import com.marlin.codelibrary.pattern.PatternEngine
 import com.marlin.codelibrary.pattern.PatternRepeat
@@ -125,4 +139,59 @@ class DesignSystemsEngineTest {
         assertTrue(instances.any { it.mirrorX })
         assertTrue(instances.any { it.mirrorY })
     }
+
+    @Test
+    fun gradientRepeatAndMirrorSpreadAreDeterministic() {
+        val spec = GradientSpec(
+            GradientGeometry.Linear(Offset.Zero, Offset(100f, 0f)),
+            listOf(GradientStop(0f, Color.Black), GradientStop(1f, Color.White)),
+            spread = GradientSpread.REPEAT,
+        )
+        val repeated = GradientEngine.sample(spec, 1.25f)
+        assertEquals(0.25f, repeated.red, 1e-4f)
+        val mirrored = GradientEngine.sample(spec.copy(spread = GradientSpread.MIRROR), 1.25f)
+        assertEquals(0.75f, mirrored.red, 1e-4f)
+    }
+
+    @Test
+    fun gradientLinearRgbAndOklabReturnFiniteColors() {
+        val spec = GradientSpec(
+            GradientGeometry.Radial(Offset.Zero, 100f),
+            listOf(GradientStop(0f, Color.Red), GradientStop(1f, Color.Blue)),
+        )
+        val linear = GradientEngine.sample(spec.copy(interpolation = GradientInterpolation.LINEAR_RGB), 0.5f)
+        val perceptual = GradientEngine.sample(spec.copy(interpolation = GradientInterpolation.OKLAB), 0.5f)
+        assertTrue(listOf(linear.red, linear.green, linear.blue, perceptual.red, perceptual.green, perceptual.blue).all { it.isFinite() })
+    }
+
+    @Test
+    fun effectsRendererPlansIsolationAndOrderedPasses() {
+        val stack = EffectStack(
+            listOf(
+                MarlinEffect.Blur(radius = 8f),
+                MarlinEffect.Opacity(amount = 0.5f),
+            ),
+        )
+        val plan = EffectsRenderer.plan(stack)
+        assertEquals(EffectPassKind.ISOLATE, plan.passes.first().kind)
+        assertEquals(EffectPassKind.BLUR, plan.passes[1].kind)
+        assertEquals(EffectPassKind.OPACITY, plan.passes[2].kind)
+        assertEquals(EffectPassKind.COMPOSITE, plan.passes.last().kind)
+        assertTrue(plan.requiresOffscreenLayer)
+    }
+
+    @Test
+    fun effectsRendererReportsBackendFailureAsPartial() {
+        val stack = EffectStack(listOf(MarlinEffect.Opacity(amount = 0.5f)))
+        val result = EffectsRenderer.execute(stack, EffectPassBackend { false })
+        assertTrue(result is EffectRenderResult.Partial)
+    }
+
+    @Test
+    fun effectsRendererReportsCompletedOnlyWhenBackendAcceptsAllPasses() {
+        val stack = EffectStack(listOf(MarlinEffect.Opacity(amount = 0.5f)))
+        val result = EffectsRenderer.execute(stack, EffectPassBackend { true })
+        assertTrue(result is EffectRenderResult.Completed)
+    }
+
 }
