@@ -76,6 +76,7 @@ class DesignSystemsEngineTest {
                 BrushSample(Vec2(20f, 0f), pressure = 1f, timestampMillis = 20),
             ),
             preset,
+            BrushEngineOptions(smoothPressure = 1f),
         )
         assertEquals(5f, stamps.first().diameter)
         assertEquals(20f, stamps.last().diameter)
@@ -192,6 +193,17 @@ class DesignSystemsEngineTest {
         val stack = EffectStack(listOf(MarlinEffect.Opacity(amount = 0.5f)))
         val result = EffectsRenderer.execute(stack, EffectPassBackend { true })
         assertTrue(result is EffectRenderResult.Completed)
+    }
+
+
+    @Test
+    fun singleBrushStampUsesSamplePressure() {
+        val stamp = BrushEngine.stamp(
+            BrushSample(Vec2.Zero, pressure = 0.4f),
+            BrushPreset(diameter = 10f, opacity = 0.5f),
+        )
+        assertEquals(4f, stamp.diameter)
+        assertEquals(0.2f, stamp.opacity, 1e-5f)
     }
 
 }
