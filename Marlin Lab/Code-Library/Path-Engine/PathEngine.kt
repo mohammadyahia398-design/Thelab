@@ -174,22 +174,92 @@ object PathEngine {
         curve: CubicBezier, query: Vec2, commandIndex: Int, samples: Int, iterations: Int,
         consider: (Vec2, Int, Float) -> Unit,
     ) {
-        var bestT = 0f
+        // Adaptive subdivision searches every plausible local minimum instead of trusting
+        // a single sampled basin (which can miss loops and S-shaped curves).
+        val scale = curve.conservativeBounds().let { max(it.width, it.height) }.coerceAtLeast(1f)
+        val flatnessTolerance = max(1e-5f, scale / (samples.toFloat() * samples.toFloat() * 4f))
         var bestDistance = Float.POSITIVE_INFINITY
-        for (i in 0..samples) {
-            val t = i.toFloat() / samples
-            val distance = curve.pointAt(t).distanceTo(query)
-            if (distance < bestDistance) { bestDistance = distance; bestT = t }
+
+        fun distanceToBounds(point: Vec2, bounds: Rect2): Float {
+            val dx = when {
+                point.x < bounds.left -> bounds.left - point.x
+                point.x > bounds.right -> point.x - bounds.right
+                else -> 0f
+            }
+            val dy = when {
+                point.y < bounds.top -> bounds.top - point.y
+                point.y > bounds.bottom -> point.y - bounds.bottom
+                else -> 0f
+            }
+            return sqrt(dx * dx + dy * dy)
         }
-        var low = max(0f, bestT - 1f / samples)
-        var high = min(1f, bestT + 1f / samples)
-        repeat(iterations) {
-            val a = low + (high - low) / 3f
-            val b = high - (high - low) / 3f
-            if (curve.pointAt(a).distanceTo(query) <= curve.pointAt(b).distanceTo(query)) high = b else low = a
+
+        fun secondDerivative(t: Float): Vec2 {
+            val u = 1f - t
+            return (curve.p2 - curve.p1 * 2f + curve.p0) * (6f * u) +
+                (curve.p3 - curve.p2 * 2f + curve.p1) * (6f * t)
         }
-        val t = (low + high) * 0.5f
-        consider(curve.pointAt(t), commandIndex, t)
+
+        fun refine(seed: Float, low: Float, high: Float): Float {
+            var t = seed.coerceIn(low, high)
+            repeat(iterations.coerceAtMost(24)) {
+                val point = curve.pointAt(t)
+                val first = curve.tangentAt(t)
+                val second = secondDerivative(t)
+                val delta = point - query
+                val numerator = delta.dot(first)
+                val denominator = first.dot(first) + delta.dot(second)
+                if (!denominator.isFinite() || abs(denominator) <= 1e-10f) return@repeat
+                val next = (t - numerator / denominator).coerceIn(low, high)
+                if (abs(next - t) <= 1e-7f) { t = next; return@repeat }
+                t = next
+            }
+            return t
+        }
+
+        fun visit(segment: CubicBezier, t0: Float, t1: Float, depth: Int) {
+            val bounds = segment.conservativeBounds()
+            if (distanceToBounds(query, bounds) > bestDistance) return
+
+            val flatness = max(
+                distanceToLine(segment.p1, segment.p0, segment.p3),
+                distanceToLine(segment.p2, segment.p0, segment.p3),
+            )
+            if (depth >= 20 || flatness <= flatnessTolerance) {
+                val chord = segment.p3 - segment.p0
+                val squared = chord.dot(chord)
+                val localT = if (squared <= 1e-12f) 0f
+                    else ((query - segment.p0).dot(chord) / squared).coerceIn(0f, 1f)
+                val seed = t0 + (t1 - t0) * localT
+                val refined = refine(seed, t0, t1)
+                val candidates = floatArrayOf(t0, refined, t1)
+                candidates.forEach { t ->
+                    val point = curve.pointAt(t)
+                    val distance = point.distanceTo(query)
+                    if (distance < bestDistance) bestDistance = distance
+                    consider(point, commandIndex, t)
+                }
+                return
+            }
+
+            val halves = split(segment, 0.5f)
+            val middle = (t0 + t1) * 0.5f
+            // Visit the nearer half first so the other half benefits from a tighter bound.
+            val leftDistance = distanceToBounds(query, halves.left.conservativeBounds())
+            val rightDistance = distanceToBounds(query, halves.right.conservativeBounds())
+            if (leftDistance <= rightDistance) {
+                visit(halves.left, t0, middle, depth + 1)
+                visit(halves.right, middle, t1, depth + 1)
+            } else {
+                visit(halves.right, middle, t1, depth + 1)
+                visit(halves.left, t0, middle, depth + 1)
+            }
+        }
+
+        consider(curve.p0, commandIndex, 0f)
+        consider(curve.p3, commandIndex, 1f)
+        bestDistance = min(curve.p0.distanceTo(query), curve.p3.distanceTo(query))
+        visit(curve, 0f, 1f, 0)
     }
 
     private fun distanceToLine(point: Vec2, a: Vec2, b: Vec2): Float {
