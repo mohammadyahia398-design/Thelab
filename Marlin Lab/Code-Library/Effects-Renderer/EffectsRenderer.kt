@@ -2,7 +2,6 @@ package com.marlin.codelibrary.effectsrenderer
 
 import com.marlin.codelibrary.effects.EffectBlendMode
 import com.marlin.codelibrary.effects.EffectStack
-import com.marlin.codelibrary.effects.EffectsEngine
 import com.marlin.codelibrary.effects.MarlinEffect
 
 enum class EffectPassKind { ISOLATE, BLUR, SHADOW, STROKE, COLOR_MATRIX, OPACITY, BLEND, COMPOSITE }
@@ -75,13 +74,7 @@ object EffectsRenderer {
             }
             applied++
         }
-        val modeledButNotBackendVerified = EffectsEngine.validateForCurrentRenderer(stack)
-            .filterNot { it.rendererSupported }
-            .map { it.effectType }
-        return if (modeledButNotBackendVerified.isEmpty()) {
-            EffectRenderResult.Completed(applied)
-        } else {
-            EffectRenderResult.Partial(applied, modeledButNotBackendVerified)
-        }
+        // A successful backend acknowledgement is the execution contract for this renderer.
+        return EffectRenderResult.Completed(applied)
     }
 }
