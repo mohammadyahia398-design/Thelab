@@ -213,4 +213,49 @@ class AdvancedGeometryTest {
         assertTrue(kotlin.math.abs(symmetricResult.incomingHandle!!.distanceTo(Vec2.Zero) - 7f) < 1e-4f)
     }
 
+
+    @Test
+    fun booleanSubtractionOfOverlappingRectanglesHasExpectedArea() {
+        val outcome = BooleanGeometryEngine.combine(
+            listOf(rectangle("a", 0f, 0f, 2f, 2f), rectangle("b", 1f, 1f, 3f, 3f)),
+            BooleanOperation.SUBTRACT,
+        )
+        val result = assertIs<BooleanGeometryOutcome.Success>(outcome).result
+        assertEquals(3f, result.contours.sumOf { area(it).toDouble() }.toFloat(), 1e-3f)
+    }
+
+    @Test
+    fun booleanXorOfOverlappingRectanglesExcludesTheirIntersection() {
+        val outcome = BooleanGeometryEngine.combine(
+            listOf(rectangle("a", 0f, 0f, 2f, 2f), rectangle("b", 1f, 1f, 3f, 3f)),
+            BooleanOperation.XOR,
+        )
+        val result = assertIs<BooleanGeometryOutcome.Success>(outcome).result
+        assertEquals(6f, result.contours.sumOf { area(it).toDouble() }.toFloat(), 1e-3f)
+    }
+
+    @Test
+    fun booleanIntersectionOfOverlappingRectanglesHasExpectedArea() {
+        val outcome = BooleanGeometryEngine.combine(
+            listOf(rectangle("a", 0f, 0f, 2f, 2f), rectangle("b", 1f, 1f, 3f, 3f)),
+            BooleanOperation.INTERSECTION,
+        )
+        val result = assertIs<BooleanGeometryOutcome.Success>(outcome).result
+        assertEquals(1f, result.contours.sumOf { area(it).toDouble() }.toFloat(), 1e-3f)
+    }
+
+    @Test
+    fun booleanRejectsAnEmptyOperandListWithTypedFailure() {
+        val outcome = BooleanGeometryEngine.combine(emptyList(), BooleanOperation.UNION)
+        assertIs<BooleanGeometryFailure.NoOperands>(assertIs<BooleanGeometryOutcome.Failure>(outcome).reason)
+    }
+
+    @Test
+    fun booleanRejectsContoursWithFewerThanThreeVertices() {
+        val input = BooleanGeometryInput("bad", listOf(listOf(Vec2.Zero, Vec2(1f, 1f))))
+        val outcome = BooleanGeometryEngine.combine(listOf(input), BooleanOperation.UNION)
+        val failure = assertIs<BooleanGeometryOutcome.Failure>(outcome).reason
+        assertIs<BooleanGeometryFailure.InvalidInput>(failure)
+    }
+
 }
