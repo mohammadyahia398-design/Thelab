@@ -10,7 +10,21 @@ enum class GradientKind { LINEAR, RADIAL, SWEEP }
 enum class GradientInterpolation { SRGB, LINEAR_RGB, OKLAB }
 enum class GradientSpread { CLAMP, REPEAT, MIRROR }
 
-data class GradientStop(val position: Float, val color: Color) {
+data class GradientColor(val red: Float, val green: Float, val blue: Float, val alpha: Float = 1f) {
+    init {
+        require(listOf(red, green, blue, alpha).all(Float::isFinite))
+        require(red in 0f..1f && green in 0f..1f && blue in 0f..1f && alpha in 0f..1f)
+    }
+    fun toComposeColor() = Color(red, green, blue, alpha)
+    companion object {
+        val Black = GradientColor(0f, 0f, 0f)
+        val White = GradientColor(1f, 1f, 1f)
+        val Red = GradientColor(1f, 0f, 0f)
+        val Blue = GradientColor(0f, 0f, 1f)
+    }
+}
+
+data class GradientStop(val position: Float, val color: GradientColor) {
     init { require(position.isFinite() && position in 0f..1f) }
 }
 
@@ -40,7 +54,7 @@ data class GradientSpec(
 }
 
 object GradientEngine {
-    fun sample(spec: GradientSpec, position: Float): Color {
+    fun sample(spec: GradientSpec, position: Float): GradientColor {
         val p = tile(position, spec.spread)
         val upper = spec.stops.indexOfFirst { it.position >= p }.let { if (it < 0) spec.stops.lastIndex else it }
         if (upper == 0) return spec.stops.first().color
@@ -51,7 +65,7 @@ object GradientEngine {
     }
 
     fun toComposeBrush(spec: GradientSpec): Brush {
-        val stops = spec.stops.map { it.position to it.color }.toTypedArray()
+        val stops = spec.stops.map { it.position to it.color.toComposeColor() }.toTypedArray()
         val tileMode = when (spec.spread) {
             GradientSpread.CLAMP -> TileMode.Clamp
             GradientSpread.REPEAT -> TileMode.Repeated
@@ -66,13 +80,14 @@ object GradientEngine {
 
     private fun rotateSweepStops(spec: GradientSpec, startAngleDegrees: Float): Array<Pair<Float, Color>> {
         val shift = ((startAngleDegrees / 360f) % 1f + 1f) % 1f
-        if (shift == 0f) return spec.stops.map { it.position to it.color }.toTypedArray()
+        if (shift == 0f) return spec.stops.map { it.position to it.color.toComposeColor() }.toTypedArray()
         val clamped = spec.copy(spread = GradientSpread.CLAMP)
         val rotated = spec.stops.mapNotNull { stop ->
             val position = ((stop.position - shift) % 1f + 1f) % 1f
-            if (position <= 1e-6f || position >= 1f - 1e-6f) null else position to stop.color
+            if (position <= 1e-6f || position >= 1f - 1e-6f) null
+            else position to stop.color.toComposeColor()
         }.sortedBy { it.first }.toMutableList()
-        val seamColor = sample(clamped, shift)
+        val seamColor = sample(clamped, shift).toComposeColor()
         rotated.add(0, 0f to seamColor)
         rotated.add(1f to seamColor)
         return rotated.toTypedArray()
@@ -90,28 +105,21 @@ object GradientEngine {
         }
     }
 
-    private fun interpolate(a: Color, b: Color, t: Float, mode: GradientInterpolation): Color {
-        val alpha = lerp(a.alpha, b.alpha, t)
+    private fun interpolate(a: GradientColor, b: GradientColor, t: Float, mode: GradientInterpolation): GradientColor {
         val rgb = when (mode) {
-            GradientInterpolation.SRGB -> floatArrayOf(
-                lerp(a.red, b.red, t), lerp(a.green, b.green, t), lerp(a.blue, b.blue, t),
-            )
+            GradientInterpolation.SRGB -> floatArrayOf(lerp(a.red, b.red, t), lerp(a.green, b.green, t), lerp(a.blue, b.blue, t))
             GradientInterpolation.LINEAR_RGB -> {
                 val av = floatArrayOf(toLinear(a.red), toLinear(a.green), toLinear(a.blue))
                 val bv = floatArrayOf(toLinear(b.red), toLinear(b.green), toLinear(b.blue))
-                floatArrayOf(
-                    toSrgb(lerp(av[0], bv[0], t)),
-                    toSrgb(lerp(av[1], bv[1], t)),
-                    toSrgb(lerp(av[2], bv[2], t)),
-                )
+                floatArrayOf(toSrgb(lerp(av[0], bv[0], t)), toSrgb(lerp(av[1], bv[1], t)), toSrgb(lerp(av[2], bv[2], t)))
             }
             GradientInterpolation.OKLAB -> interpolateOklab(a, b, t)
         }
-        return Color(rgb[0].coerceIn(0f, 1f), rgb[1].coerceIn(0f, 1f), rgb[2].coerceIn(0f, 1f), alpha)
+        return GradientColor(rgb[0].coerceIn(0f, 1f), rgb[1].coerceIn(0f, 1f), rgb[2].coerceIn(0f, 1f), lerp(a.alpha, b.alpha, t))
     }
 
-    private fun interpolateOklab(a: Color, b: Color, t: Float): FloatArray {
-        fun toLab(c: Color): DoubleArray {
+    private fun interpolateOklab(a: GradientColor, b: GradientColor, t: Float): FloatArray {
+        fun toLab(c: GradientColor): DoubleArray {
             val r = toLinear(c.red).toDouble(); val g = toLinear(c.green).toDouble(); val bl = toLinear(c.blue).toDouble()
             val l = (0.4122214708*r + 0.5363325363*g + 0.0514459929*bl).coerceAtLeast(0.0).pow(1.0/3.0)
             val m = (0.2119034982*r + 0.6806995451*g + 0.1073969566*bl).coerceAtLeast(0.0).pow(1.0/3.0)
