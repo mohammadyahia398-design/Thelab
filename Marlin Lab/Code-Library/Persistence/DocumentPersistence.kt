@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.security.MessageDigest
+import java.util.concurrent.CancellationException
 
 interface DocumentCodec<T> {
     val schemaVersion: Int
@@ -38,6 +39,8 @@ class DocumentPersistence<T>(
             if (payload.size > limits.maxPayloadBytes) return PersistenceResult.Failure("Document exceeds the configured storage limit.")
             storage.writeAtomically(key, wrap(payload, codec.schemaVersion))
             PersistenceResult.Success(Unit)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (failure: Exception) {
             PersistenceResult.Failure(failure.message ?: "Document save failed.")
         }
@@ -48,6 +51,8 @@ class DocumentPersistence<T>(
             val bytes = storage.read(key) ?: return PersistenceResult.Missing(key)
             val envelope = unwrap(bytes)
             PersistenceResult.Success(codec.decode(envelope.payload, envelope.version))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (failure: Exception) {
             PersistenceResult.Failure(failure.message ?: "Document load failed.")
         }
@@ -59,6 +64,7 @@ class DocumentPersistence<T>(
     }
     suspend fun listKeys(): PersistenceResult<List<String>> =
         try { PersistenceResult.Success(storage.listKeys().filter { validateKey(it) == null }.sorted()) }
+        catch (cancelled: CancellationException) { throw cancelled }
         catch (failure: Exception) { PersistenceResult.Failure(failure.message ?: "Could not list documents.") }
 
     private fun validateKey(key: String): String? = when {
