@@ -415,7 +415,17 @@ For the Android width classes, pay particular attention around 600 dp, 840 dp, 1
 
 Do not assume a planned document exists until it has been created and verified.
 
-## 15. Official references
+## 15. Related design-system documents
+
+- [Design-Tokens.md](Design-Tokens.md) — semantic token architecture.
+- [Pixel-Measurements.md](Pixel-Measurements.md) — component geometry and dp baselines.
+- [Typography.md](Typography.md) — text sizing and adaptive typography.
+- [Colors.md](Colors.md) — semantic interface color roles.
+- [Icons.md](Icons.md) — Lucide glyph sizes and target geometry.
+- [Shapes-and-Radii.md](Shapes-and-Radii.md) — interface corner geometry.
+- [Elevation-and-Shadows.md](Elevation-and-Shadows.md) — overlays and depth behavior.
+
+## 16. Official references
 
 The following Android documentation supports the platform-level adaptive behavior described above. It does not prescribe Marlin's proposed grid, spacing, pane proportions, or visual design.
 
@@ -428,7 +438,7 @@ The following Android documentation supports the platform-level adaptive behavio
 4. [Get started with adaptive apps — Android Developers](https://developer.android.com/develop/adaptive-apps/guides/get-started-with-adaptive-apps)
    - Covers adaptive behavior, multi-window configurations, and continuity as available space changes.
 
-## 16. Change log
+## 17. Change log
 
 | Version | Status | Change |
 |---|---|---|
