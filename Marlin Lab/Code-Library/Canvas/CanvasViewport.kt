@@ -86,7 +86,7 @@ fun CanvasViewport(
         modifier = modifier.fillMaxSize()
             .clipToBounds()
             .background(background)
-            .pointerInput(state) {
+            .pointerInput(state, onViewportChanged) {
                 detectTransformGestures { centroid, pan, zoom, _ ->
                     state.zoomBy(zoom, centroid)
                     state.panBy(pan)
