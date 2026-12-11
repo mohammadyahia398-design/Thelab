@@ -1,9 +1,15 @@
 # Core
 
-Shared visual foundations. These tokens are intentionally independent from Material Design and can be adapted to the final Marlin brand palette without changing feature code.
+Shared visual foundations for all Marlin code-library features.
 
 ## Files
-- `MarlinVisuals.kt`: color, spacing, shape, and icon identifier contracts.
+- `MarlinVisuals.kt`: semantic palette, spacing scale, shape roles, Lucide identifiers, and strict icon-registry lookup.
 
 ## Icon policy
-Use Lucide only. The app supplies the actual Lucide `ImageVector` through an icon registry. Do not substitute emoji, Unicode pictograms, or a second icon family.
+Lucide is the only approved icon family. The host app injects its Lucide `ImageVector` values through `MarlinIconRegistry`. Missing mappings fail fast instead of silently displaying emoji, text substitutes, or icons from another family.
+
+## Design policy
+- No Material Design or Material 3 tokens, themes, components, or defaults.
+- Keep spacing in dp and text sizing in sp.
+- Feature components consume semantic palette roles; they do not hardcode brand colors.
+- Palette values in this starter are working defaults and must be reconciled with the approved Marlin color system before production.
