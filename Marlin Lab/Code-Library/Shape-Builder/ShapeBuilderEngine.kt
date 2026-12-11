@@ -53,6 +53,17 @@ private data class DirectedEdge(val a: Vec2, val b: Vec2, var used: Boolean = fa
 private data class Intersection(val t: Float, val u: Float)
 
 object ShapeBuilderEngine {
+    /** Converts a closed vector path to a polygon operand using this engine's flattening tolerance. */
+    fun operandFromPath(
+        id: String,
+        path: VectorPath,
+        options: ShapeBuilderOptions = ShapeBuilderOptions(),
+    ): ShapeOperand {
+        val contours = flattenPath(path, options.flattenTolerance)
+        require(contours.isNotEmpty()) { "The path contains no closed contour with at least three points." }
+        return ShapeOperand(id, contours)
+    }
+
     /**
      * Planar boundary extraction for polygonal contours. Pair scanning is O(n²);
      * the segment ceiling is intentional protection for mobile workloads.

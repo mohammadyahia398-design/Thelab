@@ -11,7 +11,7 @@ import kotlin.math.pow
 data class HslColor(val hue: Float, val saturation: Float, val lightness: Float, val alpha: Float = 1f) {
     init {
         require(hue.isFinite() && saturation.isFinite() && lightness.isFinite() && alpha.isFinite())
-        require(saturation in 0f..1f && lightness in 0f..1f && alpha in 0f..1f)
+        require(hue in 0f..360f && saturation in 0f..1f && lightness in 0f..1f && alpha in 0f..1f)
     }
 }
 
