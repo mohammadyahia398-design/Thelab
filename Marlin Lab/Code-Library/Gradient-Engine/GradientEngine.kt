@@ -60,7 +60,7 @@ object GradientEngine {
         return when (val geometry = spec.geometry) {
             is GradientGeometry.Linear -> Brush.linearGradient(stops, geometry.start, geometry.end, tileMode)
             is GradientGeometry.Radial -> Brush.radialGradient(stops, geometry.center, geometry.radius, tileMode)
-            is GradientGeometry.Sweep -> Brush.sweepGradient(stops, geometry.center, tileMode)
+            is GradientGeometry.Sweep -> Brush.sweepGradient(stops, geometry.center)
         }
     }
 
