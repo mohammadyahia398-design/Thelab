@@ -1,0 +1,43 @@
+name: Advanced Geometry Validation
+
+on:
+  push:
+    paths:
+      - "Marlin Lab/Code-Library/Geometry/**"
+      - "Marlin Lab/Code-Library/Boolean-Geometry/**"
+      - "Marlin Lab/Code-Library/Path-Engine/**"
+      - "Marlin Lab/Code-Library/Pen-Tool/**"
+      - "Marlin Lab/Code-Library/Node-Editor/**"
+      - "Marlin Lab/Code-Library/Shape-Recognition/**"
+      - "Marlin Lab/Code-Library/Third-Party/PolyBool-Kotlin/**"
+      - "Marlin Lab/Code-Library/Tests/Advanced-Geometry/**"
+      - "Validation/Advanced-Geometry/**"
+      - ".github/workflows/advanced-geometry-validation.yml"
+  pull_request:
+    paths:
+      - "Marlin Lab/Code-Library/Geometry/**"
+      - "Marlin Lab/Code-Library/Boolean-Geometry/**"
+      - "Marlin Lab/Code-Library/Path-Engine/**"
+      - "Marlin Lab/Code-Library/Pen-Tool/**"
+      - "Marlin Lab/Code-Library/Node-Editor/**"
+      - "Marlin Lab/Code-Library/Shape-Recognition/**"
+      - "Marlin Lab/Code-Library/Third-Party/PolyBool-Kotlin/**"
+      - "Marlin Lab/Code-Library/Tests/Advanced-Geometry/**"
+      - "Validation/Advanced-Geometry/**"
+      - ".github/workflows/advanced-geometry-validation.yml"
+
+jobs:
+  advanced-geometry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: Compile and run advanced geometry tests
+        working-directory: Validation/Advanced-Geometry
+        run: gradle test --no-daemon
