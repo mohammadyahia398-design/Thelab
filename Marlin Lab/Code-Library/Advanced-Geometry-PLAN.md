@@ -19,9 +19,6 @@
 - Boolean results preserve PolyBool's inverted flag and contour winding; signed area can account for inner boundary loops.
 - Added regressions for subtraction holes, three disjoint regions, edge-touching rectangles, rotated shapes and an S-curve nearest-point query.
 - Cubic nearest-point search now uses adaptive de Casteljau subdivision, control-bounds pruning and constrained Newton refinement.
-- Pen Tool does not yet implement pressure, snapping, auto-pan or close-on-first-anchor gestures.
-- Node deletion is a topology edit and may alter curve geometry.
-- Shape recognition is heuristic; it needs real touch/stylus sample tuning.
 
 ## Remaining limitations
 - Boolean output uses floating-point coordinates; extreme scales, near-coincident edges and arbitrary self-intersections still need broader fuzzing.
@@ -32,4 +29,4 @@
 - Shape Recognition remains heuristic and needs a corpus of real stylus/touch strokes.
 
 ## Validation
-A standalone Kotlin/JVM validation project and GitHub Actions workflow were added at `Validation/Advanced-Geometry`. Local execution was unavailable in this environment; check the workflow run before treating the 26 tests as passing. Compose/Android host integration remains separate.
+A standalone Kotlin/JVM validation project and GitHub Actions workflow were added at `Validation/Advanced-Geometry`. GitHub Actions successfully compiled the Kotlin/JVM validation source set and passed the 41 tests present in the last completed run. A new run is validating the added crossing-triangle intersection regression; consult the latest workflow result for the final count. Compose/Android host integration remains separate.
