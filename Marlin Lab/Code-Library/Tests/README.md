@@ -35,7 +35,7 @@ Portable host-integrated quality suite for the Marlin Code Library. This directo
 - TESTING-GUIDE.md — source-set placement, execution order, reproducibility and limitations.
 
 ## Advanced Geometry — Group 1
-- Advanced-Geometry/AdvancedGeometryTest.kt — 26 regression tests covering Boolean operations, hole winding, multi-region inputs, edge-touching, adaptive cubic nearest-point, rotated shapes, pen reducer and node editing.
+- Advanced-Geometry/AdvancedGeometryTest.kt — 27 regression tests covering Boolean operations, hole winding, multi-region inputs, edge-touching, adaptive cubic nearest-point, rotated shapes, pen reducer and node editing.
 - Design-Systems/DesignSystemsEngineTest.kt — 15 tests for color-profile conversion, gamut policy, pressure brush stamps, pattern tiling, gradient interpolation/spread and effect-pass execution.
 - Both suites are wired into `Validation/Advanced-Geometry` and run by GitHub Actions; check the latest run status before treating tests as passing.
 
