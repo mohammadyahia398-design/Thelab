@@ -60,8 +60,25 @@ object GradientEngine {
         return when (val geometry = spec.geometry) {
             is GradientGeometry.Linear -> Brush.linearGradient(stops, geometry.start, geometry.end, tileMode)
             is GradientGeometry.Radial -> Brush.radialGradient(stops, geometry.center, geometry.radius, tileMode)
-            is GradientGeometry.Sweep -> Brush.sweepGradient(stops, geometry.center)
+            is GradientGeometry.Sweep -> Brush.sweepGradient(
+                rotateSweepStops(spec, geometry.startAngleDegrees),
+                geometry.center,
+            )
         }
+    }
+
+    private fun rotateSweepStops(spec: GradientSpec, startAngleDegrees: Float): Array<Pair<Float, Color>> {
+        val shift = ((startAngleDegrees / 360f) % 1f + 1f) % 1f
+        if (shift == 0f) return spec.stops.map { it.position to it.color }.toTypedArray()
+        val clamped = spec.copy(spread = GradientSpread.CLAMP)
+        val rotated = spec.stops.mapNotNull { stop ->
+            val position = ((stop.position - shift) % 1f + 1f) % 1f
+            if (position <= 1e-6f || position >= 1f - 1e-6f) null else position to stop.color
+        }.sortedBy { it.first }.toMutableList()
+        val seamColor = sample(clamped, shift)
+        rotated.add(0, 0f to seamColor)
+        rotated.add(1f to seamColor)
+        return rotated.toTypedArray()
     }
 
     private fun tile(value: Float, spread: GradientSpread): Float {
