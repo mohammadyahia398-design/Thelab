@@ -45,8 +45,11 @@ object PatternEngine {
         val maxColumn = kotlin.math.ceil((viewport.right - tile.bounds.left) / stepX).toInt()
         val minRow = kotlin.math.floor((viewport.top - tile.bounds.bottom) / stepY).toInt()
         val maxRow = kotlin.math.ceil((viewport.bottom - tile.bounds.top) / stepY).toInt()
-        val estimated = (maxColumn.toLong() - minColumn + 1L) * (maxRow.toLong() - minRow + 1L)
-        require(estimated <= options.maxInstances * 4L) { "Pattern viewport exceeds the safe instance search budget." }
+        val estimated = (maxColumn.toDouble() - minColumn + 1.0) *
+            (maxRow.toDouble() - minRow + 1.0)
+        require(estimated.isFinite() && estimated <= options.maxInstances * 4.0) {
+            "Pattern viewport exceeds the safe instance search budget."
+        }
         val result = ArrayList<PatternInstance>()
         for (row in minRow..maxRow) {
             for (column in minColumn..maxColumn) {
