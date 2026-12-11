@@ -88,9 +88,10 @@ object BooleanGeometryEngine {
                     BooleanOperation.XOR -> PolyBool.xor(epsilon, result, next)
                 }
             }
-            val contours = result.regions.map { region ->
+            val rawContours = result.regions.map { region ->
                 region.map { point -> Vec2(point[0].toFloat(), point[1].toFloat()) }
             }.filter { it.size >= 3 }
+            val contours = normalizeContourWinding(rawContours)
             BooleanGeometryOutcome.Success(
                 BooleanGeometryResult(
                     contours = contours,
@@ -107,6 +108,39 @@ object BooleanGeometryEngine {
                 BooleanGeometryFailure.EngineFailure(failure.message?.take(240) ?: failure::class.simpleName.orEmpty()),
             )
         }
+    }
+
+    private fun normalizeContourWinding(contours: List<List<Vec2>>): List<List<Vec2>> =
+        contours.mapIndexed { index, contour ->
+            val probe = contour.first()
+            val nestingDepth = contours.indices.count { other ->
+                other != index && containsPoint(contours[other], probe)
+            }
+            val shouldBePositive = nestingDepth % 2 == 0
+            val isPositive = signedArea(contour) >= 0.0
+            if (shouldBePositive == isPositive) contour else contour.reversed()
+        }
+
+    private fun signedArea(contour: List<Vec2>): Double =
+        contour.indices.sumOf { index ->
+            val a = contour[index]
+            val b = contour[(index + 1) % contour.size]
+            a.x.toDouble() * b.y - b.x.toDouble() * a.y
+        } * 0.5
+
+    private fun containsPoint(contour: List<Vec2>, point: Vec2): Boolean {
+        var inside = false
+        var previous = contour.last()
+        for (current in contour) {
+            val crosses = (current.y > point.y) != (previous.y > point.y)
+            if (crosses) {
+                val xAtY = (previous.x - current.x) *
+                    (point.y - current.y) / (previous.y - current.y) + current.x
+                if (point.x < xAtY) inside = !inside
+            }
+            previous = current
+        }
+        return inside
     }
 
     private fun invalid(id: String, reason: String) =
