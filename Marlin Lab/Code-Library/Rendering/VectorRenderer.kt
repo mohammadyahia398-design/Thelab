@@ -55,7 +55,7 @@ data class VectorStroke(
 
 /** Draws a scene in document coordinates. Camera transforms belong to CanvasViewport. */
 fun DrawScope.drawVectorScene(scene: VectorScene) {
-    scene.objects.asSequence().filter { it.isVisible }.forEach(::drawVectorObject)
+    scene.objects.asSequence().filter { it.isVisible }.forEach { drawVectorObject(it) }
 }
 
 private fun DrawScope.drawVectorObject(item: VectorObject) {
