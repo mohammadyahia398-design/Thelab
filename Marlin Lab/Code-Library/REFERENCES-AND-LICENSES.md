@@ -41,10 +41,15 @@ Last reviewed: 2026-12-11. Commit IDs pin the source snapshots inspected during 
 - Applied as conceptual reference only; no Kotlin source was copied.
 
 ## Batch 3 implementation provenance
-- Shape Builder, Typography, Colors, Effects and Undo-Redo were authored as new Kotlin source for this library in this batch.
+- Shape Builder, Typography, Colors, Effects and Undo-Redo were authored as new Kotlin source for this library in Batch 3.
 - No upstream source file was copied or vendored for Batch 3.
 - Shape Builder uses a polygon arrangement / boundary-classification approach; this is an original implementation and is not represented as a port of a named boolean-geometry library.
 - The limitations documented in each module are part of the implementation contract and must not be removed from future documentation.
+
+## Batch 4 implementation provenance
+- Document Engine, Persistence, Export, Components and Utilities were authored as new source for this library.
+- No upstream source file was copied or vendored for Batch 4.
+- Android-specific file access, raster/PDF renderers and serialization libraries remain host integration responsibilities.
 
 ## Reviewed but excluded
 ### CanvaX

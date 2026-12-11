@@ -16,18 +16,24 @@
 - Colors owns document color math and gradient data; UI theme colors remain separate.
 - Effects owns non-destructive effect descriptors; renderer capability must be checked before claiming preview/export support.
 - Undo-Redo owns command history and snapshot transitions; commands must not depend on UI objects.
+- Document-Engine owns document snapshots and typed edits; it does not own viewport, selection or persistence.
+- Persistence owns the codec/storage boundary; Android storage details stay in the host adapter.
+- Export owns format contracts and SVG serialization; Android raster/PDF rendering stays behind host adapters.
+- Components are stateless Foundation/UI surfaces; they receive state and callbacks from the host.
+- Utilities owns small pure conversions and bounded helper calculations.
 
 ## Dependency direction
 
-Architecture -> Core
-Architecture -> Studio
-Canvas -> Rendering
+Architecture -> Document-Engine -> Undo-Redo
 Geometry -> Shape-Builder
 Geometry -> Rendering
 Geometry -> Selection
+Document-Engine -> Persistence (through host codec integration)
+Rendering -> Export (shared scene model)
 Colors -> Effects -> Rendering
 Typography -> Rendering
-Architecture -> Undo-Redo
+Core -> Components
+Utilities -> Canvas / Export / host adapters
 
 Arrows describe allowed source usage, not separate Gradle modules. Keep the first delivery in one source set until contracts stabilize. Avoid reverse dependencies from rendering engines into screen/UI packages.
 
@@ -45,6 +51,10 @@ Arrows describe allowed source usage, not separate Gradle modules. Keep the firs
 10. Every destructive-looking operation must be represented as a command and be undoable.
 11. Unsupported renderer features must be disclosed; a model type alone does not mean it is rendered.
 12. Document-space geometry, screen-space pixels, dp and sp must never be mixed implicitly.
+13. Storage adapters must use app-private storage or user-authorized document URIs and atomic writes.
+14. Persist versioned DTOs, not Compose runtime objects or UI state.
+15. Export preview and output must share rendering semantics; document any unsupported features.
+16. Never treat a successful byte write as proof that an exported file is valid; verify format signatures and integration tests.
 
 ## Integration checklist
 
@@ -57,6 +67,9 @@ Arrows describe allowed source usage, not separate Gradle modules. Keep the firs
 - [ ] Connect typed actions to the command/history layer.
 - [ ] Use real Compose text measurement for text fit and layout.
 - [ ] Confirm effect preview/export capability parity.
+- [ ] Implement a versioned DTO codec and schema migrations.
+- [ ] Implement atomic storage writes and recovery behavior.
+- [ ] Implement and test PNG/PDF adapters; validate SVG against reference renderers.
 - [ ] Compile on the app's configured SDK/JDK.
 - [ ] Test compact phone, landscape, tablet, split-screen, RTL and large font settings.
 - [ ] Verify no Material dependency or API is introduced during integration.
