@@ -48,4 +48,4 @@ jobs:
           gradle-version: "8.10.2"
       - name: Compile and run advanced geometry tests
         working-directory: Validation/Advanced-Geometry
-        run: gradle test --no-daemon
+        run: gradle test --no-daemon --stacktrace
