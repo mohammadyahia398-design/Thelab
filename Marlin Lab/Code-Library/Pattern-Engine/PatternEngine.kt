@@ -51,15 +51,14 @@ object PatternEngine {
         for (row in minRow..maxRow) {
             for (column in minColumn..maxColumn) {
                 val brickShift = when (tile.repeat) {
-                    PatternRepeat.GRID -> 0f
-                    PatternRepeat.BRICK -> if (tile.brickAxis == PatternAxis.HORIZONTAL && row % 2 != 0 ||
-                        tile.brickAxis == PatternAxis.VERTICAL && column % 2 != 0) {
-                        if (tile.brickAxis == PatternAxis.HORIZONTAL) stepX * tile.brickOffset else 0f
-                    } else if (tile.brickAxis == PatternAxis.VERTICAL && column % 2 != 0) stepY * tile.brickOffset else 0f
-                    PatternRepeat.MIRROR -> 0f
+                    PatternRepeat.GRID, PatternRepeat.MIRROR -> 0f
+                    PatternRepeat.BRICK -> when (tile.brickAxis) {
+                        PatternAxis.HORIZONTAL -> if (row % 2 != 0) stepX * tile.brickOffset else 0f
+                        PatternAxis.VERTICAL -> if (column % 2 != 0) stepY * tile.brickOffset else 0f
+                    }
                 }
-                val x = column * stepX + if (tile.brickAxis == PatternAxis.HORIZONTAL) brickShift else 0f
-                val y = row * stepY + if (tile.brickAxis == PatternAxis.VERTICAL) brickShift else 0f
+                val x = column * stepX + if (tile.repeat == PatternRepeat.BRICK && tile.brickAxis == PatternAxis.HORIZONTAL) brickShift else 0f
+                val y = row * stepY + if (tile.repeat == PatternRepeat.BRICK && tile.brickAxis == PatternAxis.VERTICAL) brickShift else 0f
                 val placed = Rect2(
                     tile.bounds.left + x, tile.bounds.top + y,
                     tile.bounds.right + x, tile.bounds.bottom + y,
