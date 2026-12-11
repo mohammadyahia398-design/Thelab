@@ -10,6 +10,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -57,7 +58,7 @@ class CanvasViewportState(
     }
 
     fun reset() {
-        snapshot = ViewportSnapshot()
+        snapshot = ViewportSnapshot(scale = 1f.coerceIn(minimumScale, maximumScale))
     }
 }
 
@@ -82,15 +83,16 @@ fun CanvasViewport(
     onViewportChanged: (ViewportSnapshot) -> Unit = {},
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val currentOnViewportChanged = rememberUpdatedState(onViewportChanged)
     Box(
         modifier = modifier.fillMaxSize()
             .clipToBounds()
             .background(background)
-            .pointerInput(state, onViewportChanged) {
+            .pointerInput(state) {
                 detectTransformGestures { centroid, pan, zoom, _ ->
                     state.zoomBy(zoom, centroid)
                     state.panBy(pan)
-                    onViewportChanged(state.snapshot)
+                    currentOnViewportChanged.value(state.snapshot)
                 }
             }
     ) {
