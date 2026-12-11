@@ -58,12 +58,9 @@ object GradientEngine {
             GradientSpread.MIRROR -> TileMode.Mirror
         }
         return when (val geometry = spec.geometry) {
-            is GradientGeometry.Linear -> Brush.linearGradient(stops, geometry.start, geometry.end, tileMode)
-            is GradientGeometry.Radial -> Brush.radialGradient(stops, geometry.center, geometry.radius, tileMode)
-            is GradientGeometry.Sweep -> Brush.sweepGradient(
-                rotateSweepStops(spec, geometry.startAngleDegrees),
-                geometry.center,
-            )
+            is GradientGeometry.Linear -> Brush.linearGradient(*stops, start = geometry.start, end = geometry.end, tileMode = tileMode)
+            is GradientGeometry.Radial -> Brush.radialGradient(*stops, center = geometry.center, radius = geometry.radius, tileMode = tileMode)
+            is GradientGeometry.Sweep -> Brush.sweepGradient(*rotateSweepStops(spec, geometry.startAngleDegrees), center = geometry.center)
         }
     }
 
