@@ -166,7 +166,7 @@ Text must remain usable under user font scaling. Avoid clipping, fixed-height te
 
 ## 5. Color-system policy
 
-The detailed specification is [Colors.md](../01-Design-System/Colors.md). Apply it whenever designing or reviewing interface color.
+The detailed specification is [Colors.md](../01-Design-System/Colors.md). Apply it whenever designing or reviewing interface color. The [33-template 60–30–10 study](../09-Colors-and-Palettes/Template-Color-Studies.md) is reference research only; never treat those template palettes as Marlin's universal UI theme.
 
 Mandatory rules:
 - Keep Marlin interface/theme colors separate from user-created artwork and document colors.
