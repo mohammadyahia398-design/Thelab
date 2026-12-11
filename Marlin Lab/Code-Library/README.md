@@ -48,7 +48,7 @@ A portable Kotlin/Jetpack Compose source library for Marlin, maintained in Thela
 
 ## Quality assurance
 
-The separate `Tests/` suite contains four authored batches plus Advanced Geometry regression coverage. A dedicated Kotlin/JVM validation project now compiles the pure geometry engines and runs their tests without modifying the Marlin app.
+The separate `Tests/` suite contains four authored batches plus Advanced Geometry regression coverage. A dedicated Kotlin/JVM validation project now compiles the selected geometry and design-system engines (including their Compose adapters) and runs regression tests without modifying the Marlin app.
 
 ## Technology contract
 - Kotlin + Jetpack Compose Foundation/UI where UI is required.
