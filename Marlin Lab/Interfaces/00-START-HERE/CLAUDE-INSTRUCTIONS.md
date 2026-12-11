@@ -438,6 +438,22 @@ The source map records the original blob SHAs. MIT and Apache-2.0 license texts 
 
 This is a focused interface-source selection, **not a complete VectorCraft checkout**, not a complete Marlin interface library, and not Android-ready code.
 
+### Current Design System status
+
+The initial eight-document Marlin Design System baseline is present:
+
+1. [Design-Tokens.md](../01-Design-System/Design-Tokens.md)
+2. [Pixel-Measurements.md](../01-Design-System/Pixel-Measurements.md)
+3. [Grid-and-Spacing.md](../01-Design-System/Grid-and-Spacing.md)
+4. [Typography.md](../01-Design-System/Typography.md)
+5. [Colors.md](../01-Design-System/Colors.md)
+6. [Icons.md](../01-Design-System/Icons.md)
+7. [Shapes-and-Radii.md](../01-Design-System/Shapes-and-Radii.md)
+8. [Elevation-and-Shadows.md](../01-Design-System/Elevation-and-Shadows.md)
+
+Read all eight when making a system-wide design decision; for a focused task, read the relevant documents and their cross-references. Values labeled proposed remain proposals until validated in the running Marlin application on representative phones, tablets, window sizes, themes, and accessibility configurations. The existence of these documents does not mean the application has implemented them.
+
+
 ---
 
 **Final instruction:** Protect the integrity of original references. Keep Marlin's design independent. Use dp for all new spatial specifications, sp for text, and never use Material Design or Material 3.
