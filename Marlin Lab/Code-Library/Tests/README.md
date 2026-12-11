@@ -35,9 +35,12 @@ Portable host-integrated quality suite for the Marlin Code Library. This directo
 - TESTING-GUIDE.md — source-set placement, execution order, reproducibility and limitations.
 
 ## Advanced Geometry — Group 1
-- Advanced-Geometry/AdvancedGeometryTest.kt — 27 regression tests covering Boolean operations, hole winding, multi-region inputs, edge-touching, adaptive cubic nearest-point, rotated shapes, pen reducer and node editing.
+- Advanced-Geometry/AdvancedGeometryTest.kt — 27 regression tests covering Boolean operations, hole winding, multi-region inputs, edge-touching, crossing polygons, adaptive cubic nearest-point, rotated shapes, pen reducer and node editing.
+
+## Professional Design Systems — Group 2
 - Design-Systems/DesignSystemsEngineTest.kt — 15 tests for color-profile conversion, gamut policy, pressure brush stamps, pattern tiling, gradient interpolation/spread and effect-pass execution.
-- Both suites are wired into `Validation/Advanced-Geometry` and run by GitHub Actions; check the latest run status before treating tests as passing.
+
+Both suites are wired into `Validation/Advanced-Geometry` and run by GitHub Actions; check the latest workflow result for the current test count and status.
 
 ## Advanced Geometry validation harness
 - `Validation/Advanced-Geometry/build.gradle.kts` compiles the pure Kotlin geometry modules and the vendored PolyBool common source.
