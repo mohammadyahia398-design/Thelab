@@ -1,5 +1,6 @@
 package com.marlin.codelibrary.studio
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,22 +25,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageVector
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.marlin.codelibrary.architecture.DocumentSummary
 import com.marlin.codelibrary.core.MarlinIcon
+import com.marlin.codelibrary.core.MarlinIconRegistry
 import com.marlin.codelibrary.core.MarlinPalette
 import com.marlin.codelibrary.core.MarlinSpace
+import com.marlin.codelibrary.core.requireIcon
 
 @Composable
 fun StudioScreen(
     projects: List<DocumentSummary>,
-    icons: Map<MarlinIcon, ImageVector>,
+    icons: MarlinIconRegistry,
     onCreateProject: () -> Unit,
     onOpenProject: (String) -> Unit,
     onSearch: () -> Unit,
@@ -47,54 +55,80 @@ fun StudioScreen(
     palette: MarlinPalette = MarlinPalette(),
 ) {
     Column(
-        modifier = modifier.fillMaxSize().background(palette.background)
+        modifier = modifier.fillMaxSize()
+            .background(palette.background)
             .padding(horizontal = MarlinSpace.lg),
-        verticalArrangement = Arrangement.spacedBy(MarlinSpace.lg)
+        verticalArrangement = Arrangement.spacedBy(MarlinSpace.lg),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                BasicText("MARLIN", style = TextStyle(color = palette.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp))
-                BasicText("Your creative studio", style = TextStyle(color = palette.foreground, fontSize = 26.sp, fontWeight = FontWeight.SemiBold))
+                BasicText(
+                    "MARLIN",
+                    style = TextStyle(
+                        color = palette.accent,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 2.sp,
+                    ),
+                )
+                BasicText(
+                    "Your creative studio",
+                    style = TextStyle(
+                        color = palette.foreground,
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                )
             }
             StudioIconAction(
-                icon = icons[MarlinIcon.SEARCH],
+                icon = icons.requireIcon(MarlinIcon.SEARCH),
                 label = "Search projects",
                 palette = palette,
-                onClick = onSearch
+                onClick = onSearch,
             )
         }
 
         CreateProjectCard(
-            plusIcon = icons[MarlinIcon.PLUS],
+            plusIcon = icons.requireIcon(MarlinIcon.PLUS),
             onClick = onCreateProject,
-            palette = palette
+            palette = palette,
         )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            BasicText("Recent projects", style = TextStyle(color = palette.foreground, fontSize = 19.sp, fontWeight = FontWeight.SemiBold))
-            BasicText("${projects.size} files", style = TextStyle(color = palette.mutedForeground, fontSize = 12.sp))
+            BasicText(
+                "Recent projects",
+                style = TextStyle(color = palette.foreground, fontSize = 19.sp, fontWeight = FontWeight.SemiBold),
+            )
+            BasicText(
+                "${projects.size} projects",
+                style = TextStyle(color = palette.foregroundMuted, fontSize = 12.sp),
+            )
         }
 
         if (projects.isEmpty()) {
             EmptyProjects(palette = palette)
         } else {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 148.dp),
+                columns = GridCells.Adaptive(minSize = 156.dp),
                 contentPadding = PaddingValues(bottom = 28.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth().weight(1f)
+                modifier = Modifier.fillMaxWidth().weight(1f),
             ) {
                 items(projects, key = { it.id }) { project ->
-                    ProjectCard(project = project, palette = palette, onClick = { onOpenProject(project.id) })
+                    ProjectCard(
+                        project = project,
+                        palette = palette,
+                        onClick = { onOpenProject(project.id) },
+                    )
                 }
             }
         }
@@ -103,78 +137,139 @@ fun StudioScreen(
 
 @Composable
 private fun CreateProjectCard(
-    plusIcon: ImageVector?,
+    plusIcon: ImageVector,
     onClick: () -> Unit,
-    palette: MarlinPalette
+    palette: MarlinPalette,
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .background(palette.accentSoft)
-            .border(1.dp, palette.accent.copy(alpha = .35f), RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(palette.accentContainer)
+            .border(1.dp, palette.accent.copy(alpha = 0.42f), RoundedCornerShape(20.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        if (plusIcon != null) {
+        Box(
+            modifier = Modifier.size(48.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(palette.accent),
+            contentAlignment = Alignment.Center,
+        ) {
             Image(
                 imageVector = plusIcon,
                 contentDescription = null,
                 colorFilter = ColorFilter.tint(Color.White),
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(23.dp),
             )
         }
-        BasicText("Create new design", style = TextStyle(color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold))
-        BasicText("Start with a blank canvas or a custom size", style = TextStyle(color = Color.White.copy(alpha = .72f), fontSize = 13.sp))
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            BasicText(
+                "Create new design",
+                style = TextStyle(color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+            )
+            BasicText(
+                "Start with a blank canvas or custom size",
+                style = TextStyle(color = Color.White.copy(alpha = 0.72f), fontSize = 12.sp),
+            )
+        }
     }
 }
 
 @Composable
-private fun ProjectCard(project: DocumentSummary, palette: MarlinPalette, onClick: () -> Unit) {
+private fun ProjectCard(
+    project: DocumentSummary,
+    palette: MarlinPalette,
+    onClick: () -> Unit,
+) {
     Column(
-        modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(palette.surface)
-            .border(1.dp, palette.outline, RoundedCornerShape(16.dp)).clickable(onClick = onClick)
+        modifier = Modifier.clip(RoundedCornerShape(16.dp))
+            .background(palette.surface)
+            .border(1.dp, palette.outline, RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onClick),
     ) {
-        Box(
-            modifier = Modifier.fillMaxWidth().height(112.dp).background(palette.elevatedSurface)
-        )
-        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            BasicText(project.title, style = TextStyle(color = palette.foreground, fontSize = 14.sp, fontWeight = FontWeight.SemiBold), maxLines = 1)
-            BasicText("${project.width.toInt()} × ${project.height.toInt()} px", style = TextStyle(color = palette.mutedForeground, fontSize = 11.sp))
+        ProjectArtworkPreview(palette = palette, modifier = Modifier.fillMaxWidth().height(112.dp))
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            BasicText(
+                project.title,
+                style = TextStyle(color = palette.foreground, fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+                maxLines = 1,
+            )
+            BasicText(
+                "${project.width.toInt()} × ${project.height.toInt()} ${project.unit.name.lowercase()}",
+                style = TextStyle(color = palette.foregroundMuted, fontSize = 11.sp),
+                maxLines = 1,
+            )
         }
+    }
+}
+
+/** Lightweight vector thumbnail placeholder; replace with cached document previews when available. */
+@Composable
+private fun ProjectArtworkPreview(palette: MarlinPalette, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.background(palette.surfaceRaised)) {
+        val unit = size.minDimension
+        drawRoundRect(
+            color = Color(0xFFF4F2EE),
+            topLeft = Offset(size.width * 0.25f, size.height * 0.12f),
+            size = Size(size.width * 0.5f, size.height * 0.76f),
+            cornerRadius = CornerRadius(unit * 0.035f),
+        )
+        drawCircle(
+            color = palette.accent,
+            radius = unit * 0.12f,
+            center = Offset(size.width * 0.5f, size.height * 0.43f),
+        )
+        val mark = Path().apply {
+            moveTo(size.width * 0.38f, size.height * 0.62f)
+            lineTo(size.width * 0.5f, size.height * 0.5f)
+            lineTo(size.width * 0.62f, size.height * 0.62f)
+            close()
+        }
+        drawPath(mark, color = palette.secondaryAccent)
     }
 }
 
 @Composable
 private fun EmptyProjects(palette: MarlinPalette) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        BasicText("No designs yet", style = TextStyle(color = palette.foreground, fontSize = 17.sp, fontWeight = FontWeight.Medium))
-        BasicText("Your next idea starts with a blank canvas.", style = TextStyle(color = palette.mutedForeground, fontSize = 13.sp))
+        BasicText(
+            "No designs yet",
+            style = TextStyle(color = palette.foreground, fontSize = 17.sp, fontWeight = FontWeight.Medium),
+        )
+        BasicText(
+            "Your next idea starts with a blank canvas.",
+            style = TextStyle(color = palette.foregroundMuted, fontSize = 13.sp),
+        )
     }
 }
 
 @Composable
 private fun StudioIconAction(
-    icon: ImageVector?,
+    icon: ImageVector,
     label: String,
     palette: MarlinPalette,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
-            .background(palette.surface).clickable(onClick = onClick),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
+    Box(
+        modifier = Modifier.size(48.dp).clip(RoundedCornerShape(13.dp))
+            .background(palette.surface)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        if (icon != null) {
-            Image(
-                imageVector = icon,
-                contentDescription = label,
-                colorFilter = ColorFilter.tint(palette.foreground),
-                modifier = Modifier.size(21.dp)
-            )
-        }
+        Image(
+            imageVector = icon,
+            contentDescription = label,
+            colorFilter = ColorFilter.tint(palette.foreground),
+            modifier = Modifier.size(21.dp),
+        )
     }
 }
