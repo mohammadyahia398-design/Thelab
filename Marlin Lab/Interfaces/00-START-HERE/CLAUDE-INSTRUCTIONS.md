@@ -164,7 +164,22 @@ Design controls for reliable touch operation. Use at least **48 dp** as the defa
 
 Text must remain usable under user font scaling. Avoid clipping, fixed-height text containers that cut off content, and layouts that only work at one font scale.
 
-## 5. Visual design direction — independent of Material
+## 5. Color-system policy
+
+The detailed specification is [Colors.md](../01-Design-System/Colors.md). Apply it whenever designing or reviewing interface color.
+
+Mandatory rules:
+- Keep Marlin interface/theme colors separate from user-created artwork and document colors.
+- Use semantic, centralized Marlin-owned color tokens; do not scatter raw HEX literals across components.
+- Use the 60–30–10 principle as a visual composition guide, never as a rigid percentage quota.
+- Design light and dark themes intentionally; do not mechanically invert one palette into the other.
+- Check actual foreground/background contrast. Do not claim accessibility compliance without verification.
+- Never communicate selection, status, errors, or actions through color alone.
+- Treat Crimson `#E01A4F`, Sky Blue `#4C8DF1`, Dark Charcoal `#1A1A1A`, and Off-White `#F2F2F2` as candidate colors only, not a finalized universal palette.
+- Keep color-picker values and artwork palettes in the document model, not in interface theme tokens.
+- Do not use Material color roles, Material themes, or Material 3 color APIs.
+
+## 7. Visual design direction — independent of Material
 
 Marlin must have its own coherent visual identity. Do not reproduce Material's visual language, even if a reference library contains Material-based examples.
 
@@ -183,7 +198,7 @@ A reference that happens to use Material may still be studied for a general, non
 
 Do not invent a complete Marlin palette, type scale, or component style in this instruction file. Use the dedicated Design System documents when they exist and have been reviewed. If a required token is not yet defined, report it as **not yet specified** rather than inventing a permanent standard.
 
-## 6. Reference library structure and where work belongs
+## 7. Reference library structure and where work belongs
 
 Use the established directory structure. Do not create a competing hierarchy or rename the user's folders.
 
@@ -209,7 +224,7 @@ Use the established directory structure. Do not create a competing hierarchy or 
 
 Place each reference according to its primary interface responsibility. If it genuinely spans several areas, keep one canonical source copy and link to it from other relevant documentation; do not create unexplained duplicate copies.
 
-## 7. Source-code preservation and organization protocol
+## 8. Source-code preservation and organization protocol
 
 ### 7.1 Before importing any code
 
@@ -271,7 +286,7 @@ Each imported source collection must have a source record with:
 
 Never assume that one repository-wide license automatically covers every third-party asset or vendored dependency.
 
-## 8. How to analyze interface references
+## 9. How to analyze interface references
 
 For each screen or component, create a separate analysis. Do not insert analysis into preserved source files.
 
@@ -292,7 +307,7 @@ Use this order:
 
 Separate facts from opinions. Do not infer an interaction from a static screenshot unless it is clearly marked as a hypothesis.
 
-## 9. Cross-reference and relationship rules
+## 10. Cross-reference and relationship rules
 
 The library should be navigable, not a pile of unrelated files.
 
@@ -308,7 +323,7 @@ The library should be navigable, not a pile of unrelated files.
 
 When a relationship is uncertain, label it as unverified rather than asserting it.
 
-## 10. Rules for designing a new Marlin interface
+## 11. Rules for designing a new Marlin interface
 
 Only design or implement when the user asks for that task.
 
@@ -329,7 +344,7 @@ Do not copy the layout of a reference application wholesale. Do not copy its bra
 
 For a creative editor, prioritize canvas usability and editing flow. Do not let decorative UI, oversized navigation, or unnecessary panels consume the space needed for the actual artwork.
 
-## 11. Kotlin and Jetpack Compose implementation rules
+## 12. Kotlin and Jetpack Compose implementation rules
 
 When implementation is explicitly requested:
 
@@ -348,7 +363,7 @@ When implementation is explicitly requested:
 
 A Rust/egui source file is not a Compose component. If asked to adapt it, first explain the behavior and dependencies, then write a separate Kotlin/Compose implementation. Never translate source mechanically while pretending the original framework contracts are unchanged.
 
-## 12. UI/UX Pro Max and other design resources
+## 13. UI/UX Pro Max and other design resources
 
 The repository `nextlevelbuilder/ui-ux-pro-max-skill` is listed in Thelab's general Reference collection:
 
@@ -358,7 +373,7 @@ Treat it as a research resource, not as proof that a skill is installed or avail
 
 Any spacing, sizing, or layout recommendations must still follow this file's dp/sp rules and must not introduce Material Design. A general design skill does not override Marlin's explicit constraints.
 
-## 13. Deliverable quality checklist
+## 14. Deliverable quality checklist
 
 Before marking any interface research or library update complete, verify:
 
@@ -378,7 +393,7 @@ Before marking any interface research or library update complete, verify:
 
 If any item fails, report the limitation and do not describe the work as fully complete.
 
-## 14. Communication and change control
+## 15. Communication and change control
 
 Be precise, evidence-led, and explicit about what changed.
 
@@ -398,7 +413,7 @@ When asked to make a change, inspect the current file first, make the smallest c
 
 ---
 
-## 15. Current library state at the time this file was written
+## 16. Current library state at the time this file was written
 
 This section records the known initial state. It must be updated as the library changes; do not assume it remains current without checking the repository.
 
