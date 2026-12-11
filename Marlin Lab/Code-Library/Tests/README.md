@@ -34,6 +34,9 @@ Portable host-integrated quality suite for the Marlin Code Library. This directo
 - Infrastructure/TestFixtures.kt and TestTags.kt — shared deterministic model fixtures and stable classification labels.
 - TESTING-GUIDE.md — source-set placement, execution order, reproducibility and limitations.
 
+## Advanced Geometry — Group 1
+- Advanced-Geometry/AdvancedGeometryTest.kt — boolean area and budget, curve splitting/flattening/closest-point, pen reducer, node editing and basic shape recognition. Authored; execution pending.
+
 ## Host setup
 1. Include Code-Library sources in the host unit-test source graph.
 2. Confirm Kotlin, Compose UI and test-runner versions.
