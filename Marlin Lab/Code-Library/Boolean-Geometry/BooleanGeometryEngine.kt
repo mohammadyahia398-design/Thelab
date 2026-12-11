@@ -14,7 +14,11 @@ data class BooleanGeometryOptions(
     init { require(epsilon.isFinite() && epsilon > 0.0); require(maxInputVertices >= 3) }
 }
 
-data class BooleanGeometryInput(val id: String, val contours: List<List<Vec2>>) {
+data class BooleanGeometryInput(
+    val id: String,
+    val contours: List<List<Vec2>>,
+    val isInverted: Boolean = false,
+) {
     init { require(id.isNotBlank()); require(contours.isNotEmpty()) }
 }
 
@@ -24,8 +28,18 @@ data class BooleanGeometryResult(
     val sourceIds: Set<String>,
     val inputVertexCount: Int,
     val outputVertexCount: Int,
+    val isInverted: Boolean = false,
     val diagnostics: List<String> = emptyList(),
-)
+) {
+    /** Signed contour sum preserves opposite winding for inner boundary loops. */
+    fun signedArea(): Double = contours.sumOf { contour ->
+        contour.indices.sumOf { index ->
+            val a = contour[index]
+            val b = contour[(index + 1) % contour.size]
+            a.x.toDouble() * b.y - b.x.toDouble() * a.y
+        } * 0.5
+    } * if (isInverted) -1.0 else 1.0
+}
 
 sealed interface BooleanGeometryFailure {
     data object NoOperands : BooleanGeometryFailure
@@ -39,10 +53,6 @@ sealed interface BooleanGeometryOutcome {
     data class Failure(val reason: BooleanGeometryFailure) : BooleanGeometryOutcome
 }
 
-/**
- * Adapter around the pinned MIT PolyBool sweep-line implementation.
- * Inputs remain immutable; the host must validate and commit output through history.
- */
 object BooleanGeometryEngine {
     fun combine(
         operands: List<BooleanGeometryInput>,
@@ -50,14 +60,13 @@ object BooleanGeometryEngine {
         options: BooleanGeometryOptions = BooleanGeometryOptions(),
     ): BooleanGeometryOutcome {
         if (operands.isEmpty()) return BooleanGeometryOutcome.Failure(BooleanGeometryFailure.NoOperands)
+        if (operands.map { it.id }.toSet().size != operands.size) {
+            return invalid(operands.first().id, "Operand IDs must be unique.")
+        }
         var vertexCount = 0
         for (operand in operands) {
-            if (operand.contours.isEmpty()) return invalid(operand.id, "No contours were supplied.")
             for (contour in operand.contours) {
                 if (contour.size < 3) return invalid(operand.id, "Each contour requires at least three vertices.")
-                if (contour.any { !it.x.isFinite() || !it.y.isFinite() }) {
-                    return invalid(operand.id, "Coordinates must be finite.")
-                }
                 vertexCount += contour.size
                 if (vertexCount > options.maxInputVertices) {
                     return BooleanGeometryOutcome.Failure(
@@ -82,20 +91,17 @@ object BooleanGeometryEngine {
             val contours = result.regions.map { region ->
                 region.map { point -> Vec2(point[0].toFloat(), point[1].toFloat()) }
             }.filter { it.size >= 3 }
-            if (contours.any { contour -> contour.any { !it.x.isFinite() || !it.y.isFinite() } }) {
-                BooleanGeometryOutcome.Failure(BooleanGeometryFailure.EngineFailure("The engine produced non-finite coordinates."))
-            } else {
-                BooleanGeometryOutcome.Success(
-                    BooleanGeometryResult(
-                        contours = contours,
-                        operation = operation,
-                        sourceIds = operands.map { it.id }.toSet(),
-                        inputVertexCount = vertexCount,
-                        outputVertexCount = contours.sumOf { it.size },
-                        diagnostics = if (contours.isEmpty()) listOf("The operation produced an empty region set.") else emptyList(),
-                    ),
-                )
-            }
+            BooleanGeometryOutcome.Success(
+                BooleanGeometryResult(
+                    contours = contours,
+                    operation = operation,
+                    sourceIds = operands.map { it.id }.toSet(),
+                    inputVertexCount = vertexCount,
+                    outputVertexCount = contours.sumOf { it.size },
+                    isInverted = result.isInverted,
+                    diagnostics = if (contours.isEmpty()) listOf("The operation produced an empty region set.") else emptyList(),
+                ),
+            )
         } catch (failure: Exception) {
             BooleanGeometryOutcome.Failure(
                 BooleanGeometryFailure.EngineFailure(failure.message?.take(240) ?: failure::class.simpleName.orEmpty()),
@@ -110,6 +116,6 @@ object BooleanGeometryEngine {
         regions = input.contours.map { contour ->
             contour.map { doubleArrayOf(it.x.toDouble(), it.y.toDouble()) }
         },
-        isInverted = false,
+        isInverted = input.isInverted,
     )
 }
