@@ -519,8 +519,11 @@ These sources support Android and Compose behavior. They do not define Marlin's 
 
 - [Pixel-Measurements.md](Pixel-Measurements.md) — spatial dimensions, component measurements, and touch targets.
 - [Grid-and-Spacing.md](Grid-and-Spacing.md) — responsive layouts across phones, tablets, and window sizes.
-- [Colors.md](Colors.md) — interface color system (planned).
-- [Design-Tokens.md](Design-Tokens.md) — shared token structure (planned).
+- [Colors.md](Colors.md) — interface color system.
+- [Design-Tokens.md](Design-Tokens.md) — shared semantic token architecture.
+- [Icons.md](Icons.md) — Lucide icon usage and accessibility.
+- [Shapes-and-Radii.md](Shapes-and-Radii.md) — interface geometry and corner treatments.
+- [Elevation-and-Shadows.md](Elevation-and-Shadows.md) — visual depth and layering.
 - [CLAUDE-INSTRUCTIONS.md](../00-START-HERE/CLAUDE-INSTRUCTIONS.md) — mandatory project constraints and source-handling rules.
 
 Do not assume a planned document exists until it has been created and verified.
