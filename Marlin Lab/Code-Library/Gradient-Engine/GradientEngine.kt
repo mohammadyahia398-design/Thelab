@@ -28,15 +28,18 @@ data class GradientStop(val position: Float, val color: GradientColor) {
     init { require(position.isFinite() && position in 0f..1f) }
 }
 
+data class GradientPoint(val x: Float, val y: Float) {
+    init { require(x.isFinite() && y.isFinite()) }
+    fun toOffset() = Offset(x, y)
+}
+
 sealed interface GradientGeometry {
-    data class Linear(val start: Offset, val end: Offset) : GradientGeometry {
-        init { require(start.x.isFinite() && start.y.isFinite() && end.x.isFinite() && end.y.isFinite()) }
+    data class Linear(val start: GradientPoint, val end: GradientPoint) : GradientGeometry
+    data class Radial(val center: GradientPoint, val radius: Float) : GradientGeometry {
+        init { require(radius.isFinite() && radius > 0f) }
     }
-    data class Radial(val center: Offset, val radius: Float) : GradientGeometry {
-        init { require(center.x.isFinite() && center.y.isFinite() && radius.isFinite() && radius > 0f) }
-    }
-    data class Sweep(val center: Offset, val startAngleDegrees: Float = 0f) : GradientGeometry {
-        init { require(center.x.isFinite() && center.y.isFinite() && startAngleDegrees.isFinite()) }
+    data class Sweep(val center: GradientPoint, val startAngleDegrees: Float = 0f) : GradientGeometry {
+        init { require(startAngleDegrees.isFinite()) }
     }
 }
 
@@ -72,9 +75,9 @@ object GradientEngine {
             GradientSpread.MIRROR -> TileMode.Mirror
         }
         return when (val geometry = spec.geometry) {
-            is GradientGeometry.Linear -> Brush.linearGradient(*stops, start = geometry.start, end = geometry.end, tileMode = tileMode)
-            is GradientGeometry.Radial -> Brush.radialGradient(*stops, center = geometry.center, radius = geometry.radius, tileMode = tileMode)
-            is GradientGeometry.Sweep -> Brush.sweepGradient(*rotateSweepStops(spec, geometry.startAngleDegrees), center = geometry.center)
+            is GradientGeometry.Linear -> Brush.linearGradient(*stops, start = geometry.start.toOffset(), end = geometry.end.toOffset(), tileMode = tileMode)
+            is GradientGeometry.Radial -> Brush.radialGradient(*stops, center = geometry.center.toOffset(), radius = geometry.radius, tileMode = tileMode)
+            is GradientGeometry.Sweep -> Brush.sweepGradient(*rotateSweepStops(spec, geometry.startAngleDegrees), center = geometry.center.toOffset())
         }
     }
 
