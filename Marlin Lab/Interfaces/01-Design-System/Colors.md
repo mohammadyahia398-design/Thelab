@@ -448,7 +448,10 @@ A separate template-color study may document individual references and their pro
 - [Pixel-Measurements.md](Pixel-Measurements.md) — dp dimensions and component measurements.
 - [Grid-and-Spacing.md](Grid-and-Spacing.md) — responsive layout and pane behavior.
 - [Typography.md](Typography.md) — text hierarchy, scripts, and accessibility.
-- [Design-Tokens.md](Design-Tokens.md) — shared token architecture (planned).
+- [Design-Tokens.md](Design-Tokens.md) — shared semantic token architecture.
+- [Icons.md](Icons.md) — Lucide icon usage and accessibility.
+- [Shapes-and-Radii.md](Shapes-and-Radii.md) — interface geometry and corner treatments.
+- [Elevation-and-Shadows.md](Elevation-and-Shadows.md) — visual depth and layering.
 - [CLAUDE-INSTRUCTIONS.md](../00-START-HERE/CLAUDE-INSTRUCTIONS.md) — mandatory project and source-handling rules.
 - [README.md](../00-START-HERE/README.md) — library entry point and workflow.
 
