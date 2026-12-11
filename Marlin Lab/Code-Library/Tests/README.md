@@ -22,10 +22,10 @@ Portable host-integrated quality suite for the Marlin Code Library. This directo
 - Document-Engine/DocumentEngineTest.kt
 
 ## Batch 3
-- Persistence/DocumentPersistenceTest.kt — versioned envelope, validation, integrity, cancellation and storage failures.
-- Export/ExportEngineTest.kt — SVG output, visibility, transparency, adapter requirements and file signatures.
-- Rendering/VectorRendererModelTest.kt — scene ordering and model invariants; not pixel rendering tests.
-- Interactions/EditorInteractionsTest.kt — callback contracts and disabled behavior; not real pointer-dispatch tests.
+- Persistence/DocumentPersistenceTest.kt — versioned envelope, key validation, integrity, cancellation and storage failures.
+- Export/ExportEngineTest.kt — SVG structure, visibility, escaping, transparency and PNG/PDF adapter signatures.
+- Rendering/VectorRendererModelTest.kt — scene ordering and model invariants; not pixel-rendering tests.
+- Interactions/EditorInteractionsTest.kt — callback contracts and disabled modifier behavior; not real pointer-dispatch tests.
 
 ## Host setup
 1. Include Code-Library sources in the host unit-test source graph.
@@ -36,7 +36,7 @@ Portable host-integrated quality suite for the Marlin Code Library. This directo
 
 ## Boundaries
 - In-memory persistence fakes do not prove filesystem atomicity or crash durability.
-- PNG/PDF signature checks do not prove visual fidelity.
+- PNG/PDF signatures do not prove visual fidelity.
 - Rendering model tests do not compare rendered pixels.
 - Callback tests do not simulate Compose pointer dispatch, stylus pressure routing or multi-touch.
 - No Gradle files or Marlin app files are modified by this portable batch.

@@ -1,7 +1,7 @@
 # Test Strategy
 
 ## Goals
-Catch regressions in geometry, documents, persistence, export and interaction contracts with deterministic, reproducible tests. Distinguish unit-level model guarantees from platform integration and visual behavior.
+Catch regressions in geometry, document editing, persistence, export and interaction contracts with deterministic, reproducible tests. Distinguish unit-level model guarantees from platform integration and visual behavior.
 
 ## Test layers
 - Unit tests: public APIs, in-memory data, deterministic fakes.
@@ -16,13 +16,13 @@ Test boolean operations, nested/disjoint/crossing operands, holes, winding, dege
 Test envelope round trips, unsafe keys, schema/envelope versions, malformed lengths, truncation, trailing bytes, digest mismatch, payload limits and cancellation propagation. In-memory fakes do not prove atomic filesystem replacement or crash recovery.
 
 ## Export
-Validate SVG dimensions and escaping, visibility filtering and transparency. PNG/PDF are adapter-backed; signatures establish file identification only, not visual correctness. Unsupported SVG features remain documented until implemented.
+Validate SVG dimensions, escaping, visibility filtering and transparency. PNG/PDF are adapter-backed; signatures establish file identification only, not visual correctness. Unsupported SVG features remain documented until implemented.
 
 ## Rendering
 Unit tests cover scene/model invariants. Pixel correctness requires host Compose rendering tests or golden-image comparisons.
 
 ## Interactions
-Unit tests cover callback data contracts and disabled behavior. Real tap/drag/cancel dispatch, pointer consumption, stylus and multi-pointer conflicts require Compose UI/instrumented tests.
+Unit tests cover callback data contracts and disabled behavior. Real tap/drag/cancel dispatch, pointer consumption, stylus routing and multi-pointer conflicts require Compose UI/instrumented tests.
 
 ## Execution status
 Batches 1–3 are authored and statically reviewed only. They have not been run in a Gradle host project. No test pass or build pass is claimed.
