@@ -14,6 +14,7 @@ import com.marlin.codelibrary.gradient.GradientEngine
 import com.marlin.codelibrary.gradient.GradientColor
 import com.marlin.codelibrary.gradient.GradientGeometry
 import com.marlin.codelibrary.gradient.GradientInterpolation
+import com.marlin.codelibrary.gradient.GradientPoint
 import com.marlin.codelibrary.gradient.GradientSpec
 import com.marlin.codelibrary.gradient.GradientSpread
 import com.marlin.codelibrary.gradient.GradientStop
@@ -23,7 +24,6 @@ import com.marlin.codelibrary.effectsrenderer.EffectPassBackend
 import com.marlin.codelibrary.effectsrenderer.EffectRenderResult
 import com.marlin.codelibrary.effectsrenderer.EffectPassKind
 import com.marlin.codelibrary.effectsrenderer.EffectsRenderer
-import androidx.compose.ui.geometry.Offset
 import com.marlin.codelibrary.pattern.PatternAxis
 import com.marlin.codelibrary.pattern.PatternEngine
 import com.marlin.codelibrary.pattern.PatternRepeat
@@ -144,7 +144,7 @@ class DesignSystemsEngineTest {
     @Test
     fun gradientRepeatAndMirrorSpreadAreDeterministic() {
         val spec = GradientSpec(
-            GradientGeometry.Linear(Offset.Zero, Offset(100f, 0f)),
+            GradientGeometry.Linear(GradientPoint(0f, 0f), GradientPoint(100f, 0f)),
             listOf(GradientStop(0f, GradientColor.Black), GradientStop(1f, GradientColor.White)),
             spread = GradientSpread.REPEAT,
         )
@@ -157,7 +157,7 @@ class DesignSystemsEngineTest {
     @Test
     fun gradientLinearRgbAndOklabReturnFiniteColors() {
         val spec = GradientSpec(
-            GradientGeometry.Radial(Offset.Zero, 100f),
+            GradientGeometry.Radial(GradientPoint(0f, 0f), 100f),
             listOf(GradientStop(0f, GradientColor.Red), GradientStop(1f, GradientColor.Blue)),
         )
         val linear = GradientEngine.sample(spec.copy(interpolation = GradientInterpolation.LINEAR_RGB), 0.5f)
