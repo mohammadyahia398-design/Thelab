@@ -22,6 +22,16 @@ This pass contains original, unmodified interface source files from VectorCraft,
 
 These files belong to VectorCraft's Rust + egui application. They are preserved as source references, not presented as plug-and-play Android Compose components. Their imports, framework contracts, state types, and supporting modules remain upstream dependencies. Claude should inspect the source and its call graph before attempting any port; it must not silently rewrite the originals.
 
+## Current design-system documents
+
+The initial Marlin interface design-system baseline is documented separately:
+- [Pixel measurements](01-Design-System/Pixel-Measurements.md)
+- [Grid and spacing](01-Design-System/Grid-and-Spacing.md)
+- [Typography](01-Design-System/Typography.md)
+- [Colors](01-Design-System/Colors.md)
+
+These documents contain proposed Marlin specifications unless a value is explicitly identified as an observed source value or official platform guidance. They are not production-validated until the documented validation work is completed.
+
 ## Design and measurement policy for later analysis
 
 - Do not apply Material Design or Material 3.
