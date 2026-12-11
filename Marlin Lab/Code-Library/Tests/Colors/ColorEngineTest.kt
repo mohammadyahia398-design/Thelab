@@ -89,7 +89,7 @@ class ColorEngineTest {
             MarlinGradient(listOf(ColorStop(0.2f, Color.Red), ColorStop(1f, Color.Blue)))
         }
         kotlin.test.assertFailsWith<IllegalArgumentException> {
-            MarlinGradient(listOf(ColorStop(0f, Color.Red), ColorStop(0.8f, Color.Blue), ColorStop(0.7f, Color.Black)))
+            MarlinGradient(listOf(ColorStop(0f, Color.Red), ColorStop(0.8f, Color.Blue), ColorStop(0.7f, Color.Black), ColorStop(1f, Color.White)))
         }
     }
 }

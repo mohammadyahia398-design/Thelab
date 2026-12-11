@@ -27,8 +27,7 @@ class ShapeBuilderEngineTest {
         options: ShapeBuilderOptions = ShapeBuilderOptions(),
     ): ShapeBuilderResult {
         val outcome = ShapeBuilderEngine.combine(operands, operation, options)
-        assertIs<ShapeBuilderOutcome.Success>(outcome)
-        return outcome.result
+        return assertIs<ShapeBuilderOutcome.Success>(outcome).result
     }
 
     private fun area(contour: List<Vec2>): Float {
@@ -116,10 +115,10 @@ class ShapeBuilderEngineTest {
             ShapeBooleanOperation.UNION,
             ShapeBuilderOptions(maxSegments = 16),
         )
-        assertIs<ShapeBuilderOutcome.Failure>(outcome)
-        assertIs<ShapeBuilderError.TooComplex>(outcome.error)
-        assertEquals(18, outcome.error.segmentCount)
-        assertEquals(16, outcome.error.limit)
+        val failure = assertIs<ShapeBuilderOutcome.Failure>(outcome)
+        val complexity = assertIs<ShapeBuilderError.TooComplex>(failure.error)
+        assertEquals(18, complexity.segmentCount)
+        assertEquals(16, complexity.limit)
     }
 
     @Test
