@@ -23,7 +23,10 @@ class DocumentPersistenceTest {
             values[key] = bytes.copyOf()
         }
         override suspend fun delete(key: String): Boolean = values.remove(key) != null
-        override suspend fun listKeys(): List<String> = values.keys.toList()
+        override suspend fun listKeys(): List<String> {
+            if (cancelReads) throw CancellationException("cancel list")
+            return values.keys.toList()
+        }
     }
 
     private class StringCodec(override val schemaVersion: Int = 2) : DocumentCodec<String> {
